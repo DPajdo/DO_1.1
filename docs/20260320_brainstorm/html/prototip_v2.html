@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Duhovne obnove i hodočašća — prototip</title>
+<style>
+body{font-family:system-ui;background:#f8fafc;margin:0;color:#0f172a}
+.wrap{max-width:1200px;margin:auto;padding:40px}
+.panel{background:#fff;border:1px solid #e2e8f0;border-radius:24px;padding:24px}
+.hero{background:#0f172a;color:#fff;border-radius:24px;padding:24px}
+.chip{padding:8px 14px;border-radius:999px;background:#1e293b;color:#fff;border:none;cursor:pointer;margin-right:8px}
+.chip.active{background:#fff;color:#000}
+.cards{margin-top:20px}
+.event{border:1px solid #e2e8f0;border-radius:16px;padding:16px;margin-bottom:10px}
+.button{background:#0f172a;color:#fff;padding:8px 14px;border-radius:10px;text-decoration:none}
+.notice{margin-top:10px;font-size:14px;color:#475569}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Duhovne obnove i hodočašća</h1>
+
+<div class="panel">
+<div class="hero">
+<h3>Što ima ovaj vikend blizu tebe</h3>
+<button class="chip" onclick="toggle(this)">Ovaj vikend</button>
+<button class="chip" onclick="toggle(this)">U blizini</button>
+<button class="chip" onclick="openSearch()">Pretraži</button>
+
+<div id="search" class="hidden" style="margin-top:15px">
+<h4>Kategorije</h4>
+<div>
+<span class="chip" onclick="toggle(this)">Duhovna obnova</span>
+<span class="chip" onclick="toggle(this)">Hodočašće</span>
+<span class="chip" onclick="toggle(this)">Obitelj</span>
+<span class="chip" onclick="toggle(this)">Mladi</span>
+</div>
+
+<h4 style="margin-top:10px">Duhovnici</h4>
+<div>
+<span class="chip" onclick="toggle(this)">fra Ivan Matić</span>
+<span class="chip" onclick="toggle(this)">don Damir Stojić</span>
+<span class="chip" onclick="toggle(this)">fra Marinko Šakota</span>
+</div>
+</div>
+</div>
+
+<div class="cards">
+<div class="event">
+<strong>Korizmena duhovna obnova</strong><br>
+fra Ivan Matić · Zagreb<br><br>
+<a href="#detail" class="button">Detalji</a>
+</div>
+
+<div class="event">
+<strong>Vikend za bračne parove</strong><br>
+don Damir Stojić · Samobor<br><br>
+<a href="#detail" class="button">Detalji</a>
+</div>
+</div>
+</div>
+
+<div id="detail" class="panel" style="margin-top:20px">
+<h2>Korizmena duhovna obnova</h2>
+<p>fra Ivan Matić · Zagreb</p>
+
+<button class="button" onclick="msg()">Prijavi se</button>
+<button class="button" onclick="msg()" style="background:#fff;color:#000;border:1px solid #ccc">Spremi događaj</button>
+
+<div id="notice" class="notice"></div>
+</div>
+
+</div>
+
+<script>
+function toggle(el){el.classList.toggle('active')}
+function openSearch(){
+document.getElementById('search').classList.toggle('hidden')
+}
+function msg(){
+document.getElementById('notice').innerText="Uskoro - radimo na projektu. Božiji blagoslov"
+}
+</script>
+
+</body>
+</html>

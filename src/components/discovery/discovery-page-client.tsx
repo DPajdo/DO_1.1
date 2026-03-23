@@ -1,0 +1,263 @@
+'use client'
+
+import { useEffect, useRef, useState } from 'react'
+import type { DiscoveryFilters, DiscoveryPayload } from '@/lib/types/discovery'
+import Hero from '@/components/discovery/hero'
+import SearchPanel from '@/components/discovery/search-panel'
+import EventsGrid from '@/components/discovery/events-grid'
+import Pagination from '@/components/discovery/pagination'
+import EventDetail from '@/components/discovery/event-detail'
+
+const CTA_PLACEHOLDER_MESSAGE = 'Uskoro - radimo na projektu. Božiji blagoslov'
+
+type DiscoveryPageClientProps = {
+  initialData: DiscoveryPayload
+}
+
+export default function DiscoveryPageClient({ initialData }: DiscoveryPageClientProps) {
+  const [isSearchOpen, setIsSearchOpen] = useState(false)
+  const [data, setData] = useState(initialData)
+  const [errorMessage, setErrorMessage] = useState<string | null>(null)
+  const [selectedEventId, setSelectedEventId] = useState<string | null>(null)
+  const [filters, setFilters] = useState<DiscoveryFilters>({
+    type: null,
+    leaders: [],
+    place: 'all',
+    weekend: false,
+    nearby: false,
+    page: initialData.page
+  })
+  const latestRequestId = useRef(0)
+  const filtersRef = useRef(filters)
+
+  useEffect(() => {
+    filtersRef.current = filters
+  }, [filters])
+
+  useEffect(() => {
+    if (!selectedEventId) {
+      return
+    }
+
+    const selectedStillVisible = data.items.some((event) => event.id === selectedEventId)
+    if (!selectedStillVisible) {
+      setSelectedEventId(null)
+    }
+  }, [data.items, selectedEventId])
+
+  const buildQueryParams = (nextFilters: DiscoveryFilters) => {
+    const params = new URLSearchParams()
+
+    if (nextFilters.type) {
+      params.set('type', nextFilters.type)
+    }
+
+    if (nextFilters.leaders.length > 0) {
+      params.set('leaders', nextFilters.leaders.join(','))
+    }
+
+    if (nextFilters.place !== 'all') {
+      params.set('place', nextFilters.place)
+    }
+
+    if (nextFilters.weekend) {
+      params.set('weekend', 'true')
+    }
+
+    if (nextFilters.nearby) {
+      params.set('nearby', 'true')
+    }
+
+    params.set('page', String(nextFilters.page))
+
+    return params
+  }
+
+  const fetchData = async (currentFilters: DiscoveryFilters, nextFilters: DiscoveryFilters) => {
+    const requestId = latestRequestId.current + 1
+    latestRequestId.current = requestId
+
+    setErrorMessage(null)
+
+    try {
+      const endpoint = new URL(
+        `/api/events?${buildQueryParams(nextFilters).toString()}`,
+        window.location.origin
+      )
+      const response = await fetch(endpoint.toString())
+
+      if (requestId !== latestRequestId.current) {
+        return
+      }
+
+      if (!response.ok) {
+        throw new Error('failed-to-fetch-events')
+      }
+
+      const payload = (await response.json()) as DiscoveryPayload
+      setData(payload)
+      setFilters((activeFilters) => {
+        if (requestId !== latestRequestId.current) {
+          return activeFilters
+        }
+
+        const syncedFilters = {
+          ...activeFilters,
+          page: payload.page
+        }
+
+        filtersRef.current = syncedFilters
+        return syncedFilters
+      })
+    } catch {
+      if (requestId !== latestRequestId.current) {
+        return
+      }
+
+      filtersRef.current = currentFilters
+      setFilters(currentFilters)
+      setErrorMessage('Neuspješno učitavanje događaja. Pokušaj ponovno.')
+      return
+    }
+  }
+
+  const areFiltersEqual = (left: DiscoveryFilters, right: DiscoveryFilters) => {
+    return (
+      left.type === right.type &&
+      left.place === right.place &&
+      left.weekend === right.weekend &&
+      left.nearby === right.nearby &&
+      left.page === right.page &&
+      left.leaders.join(',') === right.leaders.join(',')
+    )
+  }
+
+  const updateFilters = (updater: (current: DiscoveryFilters) => DiscoveryFilters) => {
+    const current = filtersRef.current
+    const next = updater(current)
+
+    if (areFiltersEqual(current, next)) {
+      return
+    }
+
+    filtersRef.current = next
+    setFilters(next)
+    void fetchData(current, next)
+  }
+
+  const handleTypeClick = (type: string) => {
+    updateFilters((current) => ({
+      ...current,
+      type: current.type === type ? null : type,
+      page: 1
+    }))
+  }
+
+  const handleLeaderClick = (leaderId: string) => {
+    updateFilters((current) => {
+      const leaderExists = current.leaders.includes(leaderId)
+      const leaders = leaderExists
+        ? current.leaders.filter((item) => item !== leaderId)
+        : [...current.leaders, leaderId]
+
+      return {
+        ...current,
+        leaders,
+        page: 1
+      }
+    })
+  }
+
+  const handlePlaceClick = (placeSlug: string) => {
+    updateFilters((current) => ({
+      ...current,
+      place: placeSlug,
+      page: 1
+    }))
+  }
+
+  const handleToggleWeekend = () => {
+    updateFilters((current) => ({
+      ...current,
+      weekend: !current.weekend,
+      page: 1
+    }))
+  }
+
+  const handleToggleNearby = () => {
+    updateFilters((current) => ({
+      ...current,
+      nearby: !current.nearby,
+      page: 1
+    }))
+  }
+
+  const handlePageChange = (nextPage: number) => {
+    if (nextPage < 1 || nextPage > data.pageCount || nextPage === filters.page) {
+      return
+    }
+
+    updateFilters((current) => ({
+      ...current,
+      page: nextPage
+    }))
+  }
+
+  const handleDetailsClick = (eventId: string) => {
+    setSelectedEventId(eventId)
+  }
+
+  const selectedEvent = data.items.find((event) => event.id === selectedEventId) ?? null
+
+  return (
+    <main aria-labelledby="page-title" className="app-shell discovery-shell">
+      <header className="page-header">
+        <h1 id="page-title">Duhovne obnove i hodočašća</h1>
+      </header>
+
+      <div className="discovery-panel">
+        <Hero
+          isSearchOpen={isSearchOpen}
+          weekendActive={filters.weekend}
+          nearbyActive={filters.nearby}
+          onToggleWeekend={handleToggleWeekend}
+          onToggleNearby={handleToggleNearby}
+          onToggleSearch={() => setIsSearchOpen((open) => !open)}
+        />
+
+        {isSearchOpen ? (
+          <SearchPanel
+            filterOptions={data.filterOptions}
+            selectedType={filters.type}
+            selectedLeaderIds={filters.leaders}
+            selectedPlace={filters.place}
+            onTypeClick={handleTypeClick}
+            onLeaderClick={handleLeaderClick}
+            onPlaceClick={handlePlaceClick}
+          />
+        ) : null}
+
+        {errorMessage ? <p role="status">{errorMessage}</p> : null}
+
+        <section className="events-shell" aria-label="Duhovni događaji">
+          <h3>Duhovni događaji</h3>
+          <div className="events-content">
+            <div className="events-main">
+              <EventsGrid items={data.items} onDetailsClick={handleDetailsClick} />
+              <Pagination
+                page={filters.page}
+                pageCount={data.pageCount}
+                onPrevious={() => handlePageChange(filters.page - 1)}
+                onNext={() => handlePageChange(filters.page + 1)}
+              />
+            </div>
+
+            {selectedEvent ? (
+              <EventDetail event={selectedEvent} placeholderMessage={CTA_PLACEHOLDER_MESSAGE} />
+            ) : null}
+          </div>
+        </section>
+      </div>
+    </main>
+  )
+}

@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Duhovne obnove i hodočašća — prototip v3</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #f8fafc;
+      color: #0f172a;
+    }
+    .wrap { max-width: 1240px; margin: 0 auto; padding: 40px 24px 80px; }
+    .eyebrow { font-size: 12px; text-transform: uppercase; letter-spacing: .18em; color: #64748b; }
+    h1 { font-size: 48px; line-height: 1.05; margin: 10px 0 14px; }
+    .lead { max-width: 860px; color: #475569; font-size: 18px; line-height: 1.6; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; margin-top: 36px; align-items: start; }
+    .panel {
+      background: white;
+      border: 1px solid #e2e8f0;
+      border-radius: 28px;
+      padding: 28px;
+      box-shadow: 0 8px 30px rgba(15, 23, 42, 0.04);
+    }
+    .row { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .small { font-size: 14px; color: #64748b; }
+    .hero {
+      background: #0f172a;
+      color: white;
+      border-radius: 28px;
+      padding: 28px;
+      margin-top: 24px;
+    }
+    .hero h3 { font-size: 38px; margin: 10px 0 12px; }
+    .hero p { color: #cbd5e1; max-width: 620px; line-height: 1.6; }
+    .chips, .tags, .actions { display: flex; flex-wrap: wrap; gap: 10px; }
+    .chip, .filter-chip {
+      border-radius: 999px;
+      padding: 10px 16px;
+      font-size: 14px;
+      border: 1px solid rgba(255,255,255,.15);
+      background: rgba(255,255,255,.1);
+      color: white;
+      cursor: pointer;
+      transition: .15s ease;
+    }
+    .chip:hover, .filter-chip:hover { transform: translateY(-1px); }
+    .chip.active { background: white; color: #0f172a; }
+    .section { margin-top: 28px; }
+    .section h3, .section h4 { margin: 0 0 14px; }
+    .cards { display: grid; gap: 14px; }
+    .event-card, .info-card, .selector-card {
+      border: 1px solid #e2e8f0;
+      background: #f8fafc;
+      border-radius: 22px;
+      padding: 18px;
+    }
+    .event-card .title { font-weight: 700; margin-bottom: 6px; }
+    .button, a.button {
+      border: 0;
+      background: #0f172a;
+      color: white;
+      padding: 11px 16px;
+      border-radius: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .button.alt {
+      background: white;
+      color: #0f172a;
+      border: 1px solid #cbd5e1;
+    }
+    .explore-panel {
+      display: none;
+      margin-top: 18px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 24px;
+      padding: 18px;
+    }
+    .explore-panel.open { display: block; }
+    .selector-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+    .selector-card {
+      background: white;
+      text-align: center;
+      font-weight: 600;
+      cursor: pointer;
+      transition: .15s ease;
+    }
+    .selector-card.selected {
+      border-color: #0f172a;
+      background: #eef2ff;
+    }
+    .cover { height: 210px; background: linear-gradient(135deg, #e2e8f0, #f8fafc); border-top-left-radius: 22px; border-top-right-radius: 22px; }
+    .event-shell { overflow: hidden; padding: 0; }
+    .event-body { padding: 24px; }
+    .tags .tag {
+      border: 1px solid #cbd5e1;
+      background: white;
+      color: #0f172a;
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12px;
+    }
+    .info-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 16px; }
+    .info-card { background: white; }
+    .notice {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 16px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      color: #475569;
+      font-size: 14px;
+      display: none;
+      line-height: 1.55;
+    }
+    .notice.show { display: block; }
+    .empty {
+      display: none;
+      padding: 22px;
+      border: 1px dashed #cbd5e1;
+      border-radius: 18px;
+      color: #64748b;
+      background: #fff;
+      text-align: center;
+    }
+    .muted { color: #64748b; }
+    @media (max-width: 1080px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 760px) {
+      h1 { font-size: 36px; }
+      .hero h3 { font-size: 30px; }
+      .selector-grid, .info-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="eyebrow">Klikabilni prototip / pregled logike proizvoda</div>
+    <h1>Duhovne obnove i hodočašća</h1>
+    <div class="lead">Široka baza događaja, ali lokalno i jednostavno iskustvo. Bez obveznog logina, s jakim ulazima kroz lokaciju, tip događaja i duhovnike.</div>
+
+    <div class="grid">
+      <section class="panel">
+        <div class="row">
+          <div>
+            <div class="eyebrow">Ekran 1</div>
+            <h2 style="margin:8px 0 0;font-size:32px">Homepage</h2>
+          </div>
+          <div class="small">Lokacija: Zagreb ⌄</div>
+        </div>
+
+        <div class="hero">
+          <div class="eyebrow" style="color:#cbd5e1">Hero / prvi ekran</div>
+          <h3>Što ima ovaj vikend blizu tebe</h3>
+          <p>Korisnik ne ispunjava formu i ne radi račun. Odmah vidi relevantne događaje i može krenuti istraživati.</p>
+          <div class="chips">
+            <button class="chip active" id="weekendBtn">Ovaj vikend</button>
+            <button class="chip active" id="nearBtn">U blizini</button>
+            <button class="chip" id="exploreBtn">Pretraži</button>
+          </div>
+
+          <div class="explore-panel" id="explorePanel">
+            <div class="section" style="margin-top:0">
+              <h4>Kategorije</h4>
+              <div class="small" style="margin-bottom:12px">Odabir radi logikom I.</div>
+              <div class="selector-grid" id="categoryGrid">
+                <div class="selector-card selected" data-filter="type" data-value="Duhovna obnova">Duhovna obnova</div>
+                <div class="selector-card" data-filter="type" data-value="Hodočašće">Hodočašće</div>
+                <div class="selector-card" data-filter="type" data-value="Seminar">Seminar</div>
+                <div class="selector-card" data-filter="type" data-value="Susret">Susret</div>
+              </div>
+            </div>
+
+            <div class="section">
+              <h4>Duhovnici</h4>
+              <div class="small" style="margin-bottom:12px">Odabir radi logikom ILI.</div>
+              <div class="selector-grid" id="leaderGrid">
+                <div class="selector-card" data-filter="leader" data-value="fra Ivan Matić">fra Ivan Matić</div>
+                <div class="selector-card" data-filter="leader" data-value="don Damir Stojić">don Damir Stojić</div>
+                <div class="selector-card" data-filter="leader" data-value="fra Marinko Šakota">fra Marinko Šakota</div>
+                <div class="selector-card" data-filter="leader" data-value="p. Ike Mandurić">p. Ike Mandurić</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="section">
+          <div class="row"><h3>Ovaj vikend blizu tebe</h3><div class="small"><span id="resultCount">2 događaja</span></div></div>
+          <div class="cards" id="eventList">
+            <div class="event-card" data-type="Duhovna obnova" data-leader="fra Ivan Matić" data-location="Zagreb">
+              <div class="row" style="align-items:flex-start">
+                <div>
+                  <div class="title">Korizmena duhovna obnova</div>
+                  <div class="small">fra Ivan Matić</div>
+                  <div class="small">Pet–Ned, 12–14. travnja · Zagreb</div>
+                </div>
+                <button class="button detailBtn"
+                  data-title="Korizmena duhovna obnova"
+                  data-leader="fra Ivan Matić"
+                  data-date="12–14. travnja"
+                  data-location="Zagreb, Dubrava"
+                  data-type="Duhovna obnova"
+                  data-description="Sažet, jasan opis događaja za molitvu, predavanja i zajedništvo."
+                >Detalji</button>
+              </div>
+            </div>
+
+            <div class="event-card" data-type="Duhovna obnova" data-leader="don Damir Stojić" data-location="Samobor">
+              <div class="row" style="align-items:flex-start">
+                <div>
+                  <div class="title">Vikend za bračne parove</div>
+                  <div class="small">don Damir Stojić</div>
+                  <div class="small">Sub, 20. travnja · Samobor</div>
+                </div>
+                <button class="button detailBtn"
+                  data-title="Vikend za bračne parove"
+                  data-leader="don Damir Stojić"
+                  data-date="20. travnja"
+                  data-location="Samobor"
+                  data-type="Duhovna obnova"
+                  data-description="Događaj za bračne parove s naglaskom na odnos, vjeru i zajednički rast."
+                >Detalji</button>
+              </div>
+            </div>
+
+            <div class="event-card" data-type="Hodočašće" data-leader="fra Marinko Šakota" data-location="Međugorje" style="display:none">
+              <div class="row" style="align-items:flex-start">
+                <div>
+                  <div class="title">Hodočašće u Međugorje</div>
+                  <div class="small">fra Marinko Šakota</div>
+                  <div class="small">Sub, 27. travnja · Međugorje</div>
+                </div>
+                <button class="button detailBtn"
+                  data-title="Hodočašće u Međugorje"
+                  data-leader="fra Marinko Šakota"
+                  data-date="27. travnja"
+                  data-location="Međugorje"
+                  data-type="Hodočašće"
+                  data-description="Jednodnevno hodočašće s molitvenim programom i zajedničkim polaskom."
+                >Detalji</button>
+              </div>
+            </div>
+
+            <div class="event-card" data-type="Seminar" data-leader="p. Ike Mandurić" data-location="Zagreb" style="display:none">
+              <div class="row" style="align-items:flex-start">
+                <div>
+                  <div class="title">Seminar duhovnog rasta</div>
+                  <div class="small">p. Ike Mandurić</div>
+                  <div class="small">Pet, 10. svibnja · Zagreb</div>
+                </div>
+                <button class="button detailBtn"
+                  data-title="Seminar duhovnog rasta"
+                  data-leader="p. Ike Mandurić"
+                  data-date="10. svibnja"
+                  data-location="Zagreb"
+                  data-type="Seminar"
+                  data-description="Jednodnevni seminar s naglaskom na formaciju, molitvu i predavanja."
+                >Detalji</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="empty" id="emptyState">Trenutno nema događaja za odabranu kombinaciju. U pravoj aplikaciji ovdje bi se nudilo proširenje pretrage ili slični događaji.</div>
+        </div>
+      </section>
+
+      <section class="panel" id="eventDetail">
+        <div>
+          <div class="eyebrow">Ekran 2</div>
+          <h2 style="margin:8px 0 0;font-size:32px">Stranica događaja</h2>
+        </div>
+
+        <div class="event-shell panel" style="margin-top:24px">
+          <div class="cover"></div>
+          <div class="event-body">
+            <div class="eyebrow" id="detailType">Duhovna obnova</div>
+            <h2 id="detailTitle" style="margin-top:8px">Korizmena duhovna obnova</h2>
+            <div class="muted" id="detailMeta" style="margin-top:8px">fra Ivan Matić · Zagreb, Dubrava · 12–14. travnja</div>
+
+            <div class="tags" style="margin-top:16px">
+              <span class="tag">Primjer prikaza</span>
+              <span class="tag">Tagovi kasnije</span>
+            </div>
+
+            <div class="info-grid">
+              <div class="info-card">
+                <div class="small">Datum</div>
+                <div id="detailDate" style="font-weight:600; margin-top:6px">12–14. travnja</div>
+              </div>
+              <div class="info-card">
+                <div class="small">Lokacija</div>
+                <div id="detailLocation" style="font-weight:600; margin-top:6px">Zagreb, Dubrava</div>
+              </div>
+              <div class="info-card">
+                <div class="small">Prijava</div>
+                <div style="font-weight:600; margin-top:6px">Link / kontakt</div>
+              </div>
+            </div>
+
+            <div class="section">
+              <h4>Opis</h4>
+              <div class="muted" id="detailDescription" style="line-height:1.7">Sažet, jasan opis događaja.</div>
+            </div>
+
+            <div class="actions" style="margin-top:18px">
+              <button class="button alt ctaBtn">Dajte da vas obavijestimo o vama dragim događajima</button>
+              <button class="button alt ctaBtn">Polasci i dolasci</button>
+            </div>
+            <div class="notice" id="noticeBox">Uskoro - radimo na projektu. Božiji blagoslov</div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <div class="small" style="margin-top:18px">Napomena: za ovu verziju prezentacije “tip događaja” ostaje jedina vidljiva grupa u pretraživanju. Ostali atributi mogu se dodati kasnije bez promjene osnovnog smjera proizvoda.</div>
+  </div>
+
+<script>
+  const exploreBtn = document.getElementById('exploreBtn');
+  const explorePanel = document.getElementById('explorePanel');
+  const categoryCards = [...document.querySelectorAll('[data-filter="type"]')];
+  const leaderCards = [...document.querySelectorAll('[data-filter="leader"]')];
+  const eventCards = [...document.querySelectorAll('.event-card')];
+  const emptyState = document.getElementById('emptyState');
+  const resultCount = document.getElementById('resultCount');
+  const detailButtons = [...document.querySelectorAll('.detailBtn')];
+  const noticeBox = document.getElementById('noticeBox');
+  const ctaButtons = [...document.querySelectorAll('.ctaBtn')];
+
+  const state = {
+    types: new Set(['Duhovna obnova']),
+    leaders: new Set()
+  };
+
+  function renderList() {
+    let visible = 0;
+
+    eventCards.forEach(card => {
+      const type = card.dataset.type;
+      const leader = card.dataset.leader;
+
+      const typeMatch = state.types.size === 0 ? true : [...state.types].every(t => type === t);
+      const leaderMatch = state.leaders.size === 0 ? true : state.leaders.has(leader);
+
+      const show = typeMatch && leaderMatch;
+      card.style.display = show ? '' : 'none';
+      if (show) visible += 1;
+    });
+
+    resultCount.textContent = visible === 1 ? '1 događaj' : `${visible} događaja`;
+    emptyState.style.display = visible === 0 ? 'block' : 'none';
+  }
+
+  exploreBtn.addEventListener('click', () => {
+    explorePanel.classList.toggle('open');
+    exploreBtn.classList.toggle('active');
+  });
+
+  categoryCards.forEach(card => {
+    card.addEventListener('click', () => {
+      const value = card.dataset.value;
+      if (state.types.has(value)) {
+        state.types.delete(value);
+        card.classList.remove('selected');
+      } else {
+        state.types.add(value);
+        card.classList.add('selected');
+      }
+      renderList();
+    });
+  });
+
+  leaderCards.forEach(card => {
+    card.addEventListener('click', () => {
+      const value = card.dataset.value;
+      if (state.leaders.has(value)) {
+        state.leaders.delete(value);
+        card.classList.remove('selected');
+      } else {
+        state.leaders.add(value);
+        card.classList.add('selected');
+      }
+      renderList();
+    });
+  });
+
+  detailButtons.forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.getElementById('detailType').textContent = btn.dataset.type;
+      document.getElementById('detailTitle').textContent = btn.dataset.title;
+      document.getElementById('detailMeta').textContent = `${btn.dataset.leader} · ${btn.dataset.location} · ${btn.dataset.date}`;
+      document.getElementById('detailDate').textContent = btn.dataset.date;
+      document.getElementById('detailLocation').textContent = btn.dataset.location;
+      document.getElementById('detailDescription').textContent = btn.dataset.description;
+      document.getElementById('eventDetail').scrollIntoView({behavior: 'smooth'});
+    });
+  });
+
+  ctaButtons.forEach(btn => {
+    btn.addEventListener('click', () => {
+      noticeBox.classList.add('show');
+    });
+  });
+
+  renderList();
+</script>
+</body>
+</html>

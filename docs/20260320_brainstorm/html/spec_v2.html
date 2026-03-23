@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="hr"><head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Specifikacija — Duhovne obnove i hodočašća</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;background:#f8fafc;color:#0f172a}
+.wrap{max-width:1380px;margin:0 auto;padding:28px 18px 60px}
+.eyebrow{font-size:12px;text-transform:uppercase;letter-spacing:.18em;color:#64748b}
+h1{font-size:42px;line-height:1.08;margin:8px 0 10px}
+.lead{max-width:980px;color:#475569;line-height:1.65;font-size:18px;margin-bottom:18px}
+.panel{background:#fff;border:1px solid #e2e8f0;border-radius:26px;padding:22px;box-shadow:0 8px 28px rgba(15,23,42,.04)}
+.hero{background:#0f172a;color:#fff;border-radius:24px;padding:24px;text-align:center}
+.hero h2{margin:10px 0 10px;font-size:34px;line-height:1.08}
+.hero p{max-width:760px;margin:0 auto;color:#cbd5e1;line-height:1.6}
+.chips{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;margin-top:14px}
+.chip{border-radius:999px;padding:10px 16px;font-size:14px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.08);color:#fff;cursor:pointer}
+.chip.active{background:#fff;color:#0f172a}
+.search-panel{display:none;margin-top:18px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:18px;padding:16px;text-align:left}
+.search-panel.open{display:grid;gap:16px}
+.selector-head{display:flex;align-items:center;justify-content:space-between;gap:12px;color:#fff}
+.selector-head h3{margin:0;font-size:18px}
+.arrows{display:flex;gap:8px}
+.arrow{width:36px;height:36px;border-radius:999px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.08);color:#fff;cursor:pointer;font-size:18px}
+.selector-track{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.selector{background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:12px 10px;text-align:center;font-weight:600;color:#0f172a;cursor:pointer;min-height:64px;display:flex;align-items:center;justify-content:center}
+.selector.selected{background:#eef2ff;border-color:#0f172a}
+.location-row{display:flex;align-items:center;gap:10px}
+.location-btn{border:1px solid #cbd5e1;background:white;color:#0f172a;padding:10px 14px;border-radius:999px;cursor:pointer;font-weight:600}
+.location-menu{display:none;gap:8px;flex-wrap:wrap;margin-top:10px}
+.location-menu.open{display:flex}
+.location-pill{border:1px solid #cbd5e1;background:#fff;color:#0f172a;padding:8px 12px;border-radius:999px;cursor:pointer}
+.location-pill.selected{background:#eef2ff;border-color:#0f172a}
+.section-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:18px 0 12px}
+.section-head h3{margin:0;font-size:24px}
+.small{font-size:14px;color:#64748b}
+.grid-holder.compact .event-card{min-height:138px;padding:12px}
+.grid-holder.compact .event-title{font-size:15px}
+.grid-holder.compact .event-meta{font-size:13px;line-height:1.45}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.event-card{background:#fff;border:1px solid #e2e8f0;border-radius:22px;padding:16px;min-height:220px;display:flex;flex-direction:column;justify-content:space-between}
+.event-type{display:inline-flex;align-self:flex-start;padding:6px 10px;border-radius:999px;background:#f8fafc;border:1px solid #e2e8f0;font-size:12px;color:#334155;margin-bottom:10px}
+.event-title{font-size:18px;line-height:1.25;font-weight:700;margin-bottom:8px}
+.event-meta{font-size:14px;line-height:1.6;color:#475569}
+.event-actions{margin-top:14px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.btn{border:0;background:#0f172a;color:#fff;border-radius:14px;padding:10px 14px;font-weight:600;cursor:pointer}
+.btn.alt{background:#fff;color:#0f172a;border:1px solid #cbd5e1}
+.more-link{color:#475569;font-size:14px;cursor:pointer}
+.detail-body{padding:22px}
+.detail-head{display:grid;grid-template-columns:84px 1fr;gap:16px;align-items:start}
+.thumb{width:84px;height:84px;border-radius:18px;background:linear-gradient(135deg,#e2e8f0,#f8fafc);border:1px solid #e2e8f0}
+.detail-type{display:inline-flex;padding:6px 10px;border-radius:999px;background:#f8fafc;border:1px solid #e2e8f0;font-size:12px;color:#334155}
+.detail-title{font-size:32px;line-height:1.12;margin:10px 0 8px}
+.detail-meta{color:#64748b;line-height:1.6}
+.detail-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:18px}
+.info{background:white;border:1px solid #e2e8f0;border-radius:18px;padding:14px}
+.info-label{font-size:13px;color:#64748b;margin-bottom:6px}
+.info-value{font-weight:600;line-height:1.4}
+.detail-description{margin-top:18px;color:#475569;line-height:1.75}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.notice{display:none;margin-top:14px;padding:14px 16px;border-radius:16px;background:#f8fafc;border:1px solid #e2e8f0;color:#475569;line-height:1.55;font-size:14px}
+.notice.show{display:block}
+.empty{display:none;margin-top:14px;padding:24px;text-align:center;border:1px dashed #cbd5e1;border-radius:18px;color:#64748b;background:#fff}
+@media (max-width:1100px){.layout{grid-template-columns:1fr}}
+@media (max-width:900px){.grid-3{grid-template-columns:repeat(2,1fr)}.selector-track{grid-template-columns:repeat(2,1fr)}.detail-grid{grid-template-columns:repeat(2,1fr)}h1{font-size:36px}.hero h2{font-size:28px}.detail-title{font-size:28px}}
+@media (max-width:580px){.grid-3{grid-template-columns:repeat(2,1fr)}.detail-grid{grid-template-columns:1fr}.wrap{padding:22px 12px 50px}.detail-head{grid-template-columns:1fr}.thumb{width:100%;height:120px}}
+
+.layout{display:grid;grid-template-columns:1fr;gap:18px;margin-top:18px}
+.spec-note{margin:14px 0 0;padding:12px 14px;border-radius:16px;background:#f8fafc;border:1px solid #e2e8f0;color:#475569;line-height:1.55;font-size:14px}
+.detail-area{display:none}
+.detail-area.show{display:block}
+.detail-shell{overflow:hidden;padding:0}
+</style></head>
+<body>
+<div class="wrap">
+  <div class="eyebrow">Klikabilni prototip / 2 varijante</div>
+  <h1>Duhovne obnove i hodočašća</h1>
+  <div class="lead">Specifikacijska varijanta: ista logika i isti raspored kao produkt verzija, ali s objašnjenjima i napomenama za dogovor prije implementacije.</div>
+
+  <div class="panel" id="app">
+    <div class="hero">
+      <div class="eyebrow" style="color:#cbd5e1">Specifikacija</div>
+      <h2>Što ima za tebe, za tvoj duhovni rast</h2>
+      <p>Početno stanje: quick filteri nisu uključeni, da se odmah vidi više događaja. “Pretraži” otvara kategorije, duhovnike i lokaciju.</p>
+      <div class="chips">
+        <button class="chip weekendBtn">Ovaj vikend</button>
+        <button class="chip nearbyBtn">U blizini</button>
+        <button class="chip searchBtn">Pretraži</button>
+      </div>
+
+      <div class="search-panel">
+        <div>
+          <div class="selector-head"><h3>Kategorije</h3><div class="arrows"><button class="arrow catPrev">‹</button><button class="arrow catNext">›</button></div></div>
+          <div class="small" style="color:#cbd5e1;margin:6px 0 10px">Single select.</div>
+          <div class="selector-track types"></div>
+        </div>
+        <div>
+          <div class="selector-head"><h3>Duhovnici</h3><div class="arrows"><button class="arrow leadPrev">‹</button><button class="arrow leadNext">›</button></div></div>
+          <div class="small" style="color:#cbd5e1;margin:6px 0 10px">Multi select.</div>
+          <div class="selector-track leaders"></div>
+        </div>
+        <div>
+          <div class="selector-head"><h3>Lokacija</h3></div>
+          <div class="small" style="color:#cbd5e1;margin:6px 0 10px">Ručni izbor grada. Kasnije se može redefinirati.</div>
+          <div class="location-row">
+            <button class="location-btn">Lokacija: <span class="selectedLocation">Sve</span> ▾</button>
+          </div>
+          <div class="location-menu"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="spec-note">Desktop: 3 × 3 događaja po stranici. Mobitel: 2 stupca i vertikalni scroll. “Vidi još” i “Nazad” mijenjaju sljedeću/prethodnu grupu 3 × 3. Detalj se otvara ispod grida.</div>
+
+    <div class="section-head">
+      <h3>Duhovni događaji</h3>
+      <div class="small resultCount">0 događaja</div>
+    </div>
+
+    <div class="grid-holder">
+      <div class="grid-3 eventGrid"></div>
+      <div class="empty emptyState">Nema događaja za odabranu kombinaciju.</div>
+    </div>
+
+    <div class="section-head" style="margin-top:14px">
+      <div class="more-link prevBtn">Nazad</div>
+      <div class="small pageInfo">Stranica 1 / 1</div>
+      <div class="more-link nextBtn">Vidi još</div>
+    </div>
+
+    <div class="detail-area">
+      <div class="panel detail-shell">
+        <div class="detail-body">
+          <div class="detail-head">
+            <div class="thumb"></div>
+            <div>
+              <div class="detail-type">Duhovna obnova</div>
+              <div class="detail-title">Klikni na događaj</div>
+              <div class="detail-meta">Detalji događaja se pune nakon klika na karticu.</div>
+            </div>
+          </div>
+          <div class="detail-grid">
+            <div class="info"><div class="info-label">Datum</div><div class="info-value">—</div></div>
+            <div class="info"><div class="info-label">Lokacija</div><div class="info-value">—</div></div>
+            <div class="info"><div class="info-label">Voditelj</div><div class="info-value">—</div></div>
+          </div>
+          <div class="detail-description">Opis događaja.</div>
+          <div class="actions">
+            <button class="btn alt cta1">Polasci i dolasci</button>
+            <button class="btn alt cta2">Obavijestite me</button>
+          </div>
+          <div class="notice">Uskoro - radimo na projektu. Božiji blagoslov</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+const events = [{"title": "Korizmena duhovna obnova srca", "type": "Duhovna obnova", "leader": "fra Ivan Matić", "date": "12–14. travnja", "location": "Zagreb", "venue": "Dubrava", "weekend": true, "nearby": true, "description": "Vikend obnova s naglaskom na molitvu, ispovijed, klanjanje i predavanja o osobnom obraćenju."}, {"title": "Vikend za bračne parove", "type": "Duhovna obnova", "leader": "don Damir Stojić", "date": "20. travnja", "location": "Samobor", "venue": "Kuća susreta", "weekend": true, "nearby": true, "description": "Dan sabranosti i duhovne obnove za bračne parove, uz predavanja, zajedničku molitvu i vrijeme za razgovor."}, {"title": "Hodočašće u Međugorje", "type": "Hodočašće", "leader": "fra Marinko Šakota", "date": "27. travnja", "location": "Međugorje", "venue": "Župa sv. Jakova", "weekend": true, "nearby": false, "description": "Jednodnevno hodočašće s križnim putem, misom i zajedničkim molitvenim programom."}, {"title": "Seminar duhovnog rasta", "type": "Seminar", "leader": "p. Ike Mandurić", "date": "10. svibnja", "location": "Zagreb", "venue": "Studentski centar", "weekend": false, "nearby": true, "description": "Jednodnevni seminar s naglaskom na formaciju, duhovni rast i konkretan život vjere."}, {"title": "Molitveni susret mladih", "type": "Susret", "leader": "fra Ivan Matić", "date": "18. travnja", "location": "Split", "venue": "Dominikanski samostan", "weekend": true, "nearby": false, "description": "Večernji susret mladih uz slavljenje, nagovor, klanjanje i svjedočanstva."}, {"title": "Duhovna obnova za obitelji", "type": "Duhovna obnova", "leader": "don Damir Stojić", "date": "4–5. svibnja", "location": "Rijeka", "venue": "Pastoralni centar", "weekend": false, "nearby": false, "description": "Obiteljski vikend s katehezama, dječjim programom i prostorom za zajedničku molitvu."}, {"title": "Hodočašće Majci Božjoj Bistričkoj", "type": "Hodočašće", "leader": "p. Ike Mandurić", "date": "11. svibnja", "location": "Marija Bistrica", "venue": "Nacionalno svetište", "weekend": false, "nearby": true, "description": "Zajedničko hodočašće s pobožnošću, misom i molitvom za obitelji i mlade."}, {"title": "Susret karizmatske obnove", "type": "Susret", "leader": "fra Marinko Šakota", "date": "25. travnja", "location": "Osijek", "venue": "Dvorana sv. Josipa", "weekend": true, "nearby": false, "description": "Molitveni susret s naglaskom na slavljenje, pouku i zajedničko zazivanje Duha Svetoga."}, {"title": "Seminar o razlučivanju poziva", "type": "Seminar", "leader": "fra Ivan Matić", "date": "17. svibnja", "location": "Zadar", "venue": "Nadbiskupijsko sjemenište", "weekend": false, "nearby": false, "description": "Dan promišljanja i razlučivanja životnog poziva uz predavanja, tišinu i razgovor."}, {"title": "Duhovna obnova za mlade odrasle", "type": "Duhovna obnova", "leader": "fra Marinko Šakota", "date": "3. svibnja", "location": "Split", "venue": "Pastoralni centar", "weekend": false, "nearby": false, "description": "Obnova usmjerena mladim odraslima s naglaskom na molitvu, odluke i životni poziv."}, {"title": "Hodočašće na Trsat", "type": "Hodočašće", "leader": "don Damir Stojić", "date": "24. svibnja", "location": "Rijeka", "venue": "Svetište Majke Božje Trsatske", "weekend": true, "nearby": false, "description": "Zajednički odlazak u svetište s misom, križnim putem i marijanskom pobožnošću."}, {"title": "Susret slavljenja i klanjanja", "type": "Molitveni susret", "leader": "p. Ike Mandurić", "date": "9. svibnja", "location": "Zagreb", "venue": "Dvorana Vijenac", "weekend": false, "nearby": true, "description": "Večernji susret slavljenja i klanjanja s kratkim nagovorom i molitvom za zajedništvo."}];
+const typeOptions = ["Duhovna obnova", "Hodočašće", "Seminar", "Susret", "Molitveni susret", "Klanjanje", "Predavanje", "Tribina"];
+const leaderOptions = ["fra Ivan Matić", "don Damir Stojić", "fra Marinko Šakota", "p. Ike Mandurić", "fra Ante Vučković", "don Mihovil Stojić", "fra Stjepan Brčina", "vlč. Odilon Singbo"];
+const cities = ["Sve", "Zagreb", "Samobor", "Međugorje", "Split", "Rijeka", "Marija Bistrica", "Osijek", "Zadar"];
+
+function chunk(arr,size){const o=[];for(let i=0;i<arr.length;i+=size)o.push(arr.slice(i,i+size));return o;}
+
+function initPage(root){
+  const eventGrid=root.querySelector('.eventGrid');
+  const resultCount=root.querySelector('.resultCount');
+  const emptyState=root.querySelector('.emptyState');
+  const searchBtn=root.querySelector('.searchBtn');
+  const searchPanel=root.querySelector('.search-panel');
+  const weekendBtn=root.querySelector('.weekendBtn');
+  const nearbyBtn=root.querySelector('.nearbyBtn');
+  const typesWrap=root.querySelector('.types');
+  const leadersWrap=root.querySelector('.leaders');
+  const locationBtn=root.querySelector('.location-btn');
+  const locationMenu=root.querySelector('.location-menu');
+  const selectedLocationEl=root.querySelector('.selectedLocation');
+  const pageInfo=root.querySelector('.pageInfo');
+  const prevBtn=root.querySelector('.prevBtn');
+  const nextBtn=root.querySelector('.nextBtn');
+  const detailShell=root.querySelector('.detail-shell');
+  const detailArea=root.querySelector('.detail-area');
+  const gridHolder=root.querySelector('.grid-holder');
+  const notice=root.querySelector('.notice');
+
+  let weekendOnly=false, nearbyOnly=false, selectedType=null, selectedLeaders=new Set(), selectedCity="Sve", typePage=0, leaderPage=0, eventPage=0;
+  const typeChunks=chunk(typeOptions,4), leaderChunks=chunk(leaderOptions,4);
+
+  function renderSelector(track, items, selectedChecker, clickHandler){
+    track.innerHTML='';
+    items.forEach(item=>{
+      const el=document.createElement('div');
+      el.className='selector'+(selectedChecker(item)?' selected':'');
+      el.textContent=item;
+      el.onclick=()=>clickHandler(item);
+      track.appendChild(el);
+    });
+  }
+
+  function renderTypeCarousel(){
+    renderSelector(typesWrap, typeChunks[typePage]||[], item=>selectedType===item, item=>{
+      selectedType=selectedType===item?null:item;
+      eventPage=0;
+      renderTypeCarousel();
+      renderEvents();
+    });
+  }
+
+  function renderLeaderCarousel(){
+    renderSelector(leadersWrap, leaderChunks[leaderPage]||[], item=>selectedLeaders.has(item), item=>{
+      selectedLeaders.has(item)?selectedLeaders.delete(item):selectedLeaders.add(item);
+      eventPage=0;
+      renderLeaderCarousel();
+      renderEvents();
+    });
+  }
+
+  function renderLocations(){
+    locationMenu.innerHTML='';
+    cities.forEach(city=>{
+      const el=document.createElement('div');
+      el.className='location-pill'+(selectedCity===city?' selected':'');
+      el.textContent=city;
+      el.onclick=()=>{
+        selectedCity=city;
+        selectedLocationEl.textContent=city;
+        renderLocations();
+        eventPage=0;
+        renderEvents();
+      };
+      locationMenu.appendChild(el);
+    });
+  }
+
+  function filteredEvents(){
+    return events.filter(ev=>{
+      const weekendMatch=weekendOnly?ev.weekend:true;
+      const nearbyMatch=nearbyOnly?ev.nearby:true;
+      const typeMatch=selectedType?ev.type===selectedType:true;
+      const leaderMatch=selectedLeaders.size?selectedLeaders.has(ev.leader):true;
+      const cityMatch=selectedCity!=="Sve"?ev.location===selectedCity:true;
+      return weekendMatch&&nearbyMatch&&typeMatch&&leaderMatch&&cityMatch;
+    });
+  }
+
+  function updateDetail(ev){
+    detailShell.classList.add('show');
+    if(detailArea) detailArea.classList.add('show');
+    gridHolder.classList.add('compact');
+    root.querySelector('.detail-type').textContent=ev.type;
+    root.querySelector('.detail-title').textContent=ev.title;
+    root.querySelector('.detail-meta').textContent=`${ev.leader} · ${ev.location}, ${ev.venue} · ${ev.date}`;
+    const vals=root.querySelectorAll('.info-value');
+    vals[0].textContent=ev.date;
+    vals[1].textContent=`${ev.location}, ${ev.venue}`;
+    vals[2].textContent=ev.leader;
+    root.querySelector('.detail-description').textContent=ev.description;
+    notice.classList.remove('show');
+    detailShell.scrollIntoView({behavior:'smooth', block:'nearest'});
+  }
+
+  function renderEvents(){
+    const filtered=filteredEvents();
+    const pages=chunk(filtered,9);
+    if(eventPage>=pages.length) eventPage=0;
+    const current=pages[eventPage]||[];
+    eventGrid.innerHTML='';
+    resultCount.textContent=`${filtered.length} ${filtered.length===1?'događaj':'događaja'}`;
+    pageInfo.textContent=`Stranica ${pages.length?eventPage+1:0} / ${pages.length||0}`;
+    emptyState.style.display=filtered.length?'none':'block';
+    prevBtn.style.visibility=pages.length>1?'visible':'hidden';
+    nextBtn.style.visibility=pages.length>1?'visible':'hidden';
+
+    current.forEach(ev=>{
+      const card=document.createElement('div');
+      card.className='event-card';
+      card.innerHTML=`<div>
+        <div class="event-type">${ev.type}</div>
+        <div class="event-title">${ev.title}</div>
+        <div class="event-meta">${ev.leader}<br>${ev.date}<br>${ev.location}</div>
+      </div>
+      <div class="event-actions"><div class="small">${ev.venue}</div><button class="btn">Detalji</button></div>`;
+      card.querySelector('.btn').onclick=()=>updateDetail(ev);
+      eventGrid.appendChild(card);
+    });
+  }
+
+  searchBtn.onclick=()=>{searchPanel.classList.toggle('open'); searchBtn.classList.toggle('active');};
+  weekendBtn.onclick=()=>{weekendOnly=!weekendOnly; weekendBtn.classList.toggle('active'); eventPage=0; renderEvents();};
+  nearbyBtn.onclick=()=>{nearbyOnly=!nearbyOnly; nearbyBtn.classList.toggle('active'); eventPage=0; renderEvents();};
+  root.querySelector('.catPrev').onclick=()=>{typePage=(typePage-1+typeChunks.length)%typeChunks.length; renderTypeCarousel();};
+  root.querySelector('.catNext').onclick=()=>{typePage=(typePage+1)%typeChunks.length; renderTypeCarousel();};
+  root.querySelector('.leadPrev').onclick=()=>{leaderPage=(leaderPage-1+leaderChunks.length)%leaderChunks.length; renderLeaderCarousel();};
+  root.querySelector('.leadNext').onclick=()=>{leaderPage=(leaderPage+1)%leaderChunks.length; renderLeaderCarousel();};
+  locationBtn.onclick=()=>locationMenu.classList.toggle('open');
+  prevBtn.onclick=()=>{const pages=chunk(filteredEvents(),9); if(!pages.length) return; eventPage=(eventPage-1+pages.length)%pages.length; renderEvents();};
+  nextBtn.onclick=()=>{const pages=chunk(filteredEvents(),9); if(!pages.length) return; eventPage=(eventPage+1)%pages.length; renderEvents();};
+  root.querySelector('.cta1').onclick=()=>notice.classList.add('show');
+  root.querySelector('.cta2').onclick=()=>notice.classList.add('show');
+
+  renderTypeCarousel(); renderLeaderCarousel(); renderLocations(); renderEvents();
+}
+
+initPage(document.getElementById('app'));
+</script>
+</body></html>

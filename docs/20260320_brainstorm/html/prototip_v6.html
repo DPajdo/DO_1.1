@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Duhovne obnove i hodočašća — prototip v6</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #f8fafc;
+      color: #0f172a;
+    }
+    .wrap { max-width: 1360px; margin: 0 auto; padding: 32px 20px 72px; }
+    h1 { font-size: 44px; margin: 8px 0 10px; line-height: 1.08; }
+    .eyebrow { font-size: 12px; text-transform: uppercase; letter-spacing: .18em; color: #64748b; }
+    .lead { max-width: 860px; font-size: 18px; line-height: 1.6; color: #475569; margin-bottom: 20px; }
+    .tabs { display: flex; gap: 10px; margin: 10px 0 26px; flex-wrap: wrap; }
+    .tab {
+      border: 1px solid #cbd5e1; background: white; color: #0f172a;
+      border-radius: 999px; padding: 10px 16px; cursor: pointer; font-weight: 600;
+    }
+    .tab.active { background: #0f172a; color: white; border-color: #0f172a; }
+
+    .variant { display: none; }
+    .variant.active { display: block; }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(360px, .8fr);
+      gap: 24px;
+      align-items: start;
+    }
+
+    .panel {
+      background: white;
+      border: 1px solid #e2e8f0;
+      border-radius: 26px;
+      padding: 22px;
+      box-shadow: 0 8px 30px rgba(15, 23, 42, .04);
+    }
+
+    .hero {
+      background: #0f172a;
+      color: white;
+      border-radius: 24px;
+      padding: 24px;
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    .hero h2 { margin: 10px 0 8px; font-size: 34px; line-height: 1.08; }
+    .hero p { margin: 0 auto; max-width: 720px; color: #cbd5e1; line-height: 1.6; }
+
+    .chips { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 16px; }
+    .chip {
+      border-radius: 999px;
+      padding: 10px 16px;
+      font-size: 14px;
+      border: 1px solid rgba(255,255,255,.18);
+      background: rgba(255,255,255,.08);
+      color: white;
+      cursor: pointer;
+      transition: .15s ease;
+    }
+    .chip:hover { transform: translateY(-1px); }
+    .chip.active { background: white; color: #0f172a; }
+
+    .search-panel {
+      display: none;
+      margin-top: 18px;
+      background: rgba(255,255,255,.06);
+      border: 1px solid rgba(255,255,255,.12);
+      border-radius: 18px;
+      padding: 16px;
+      text-align: left;
+    }
+    .search-panel.open { display: block; }
+    .search-title { color: white; font-weight: 700; margin-bottom: 6px; }
+    .search-note { color: #cbd5e1; font-size: 13px; margin-bottom: 10px; }
+
+    .selector-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .selector {
+      background: white;
+      border: 1px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 12px 10px;
+      text-align: center;
+      font-weight: 600;
+      color: #0f172a;
+      cursor: pointer;
+      transition: .15s ease;
+      min-height: 64px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .selector:hover { transform: translateY(-1px); }
+    .selector.selected { background: #eef2ff; border-color: #0f172a; }
+
+    .section-head {
+      display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:14px;
+    }
+    .section-head h3 { margin: 0; font-size: 22px; }
+    .small { font-size: 14px; color:#64748b; }
+
+    .event-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+
+    .event-card {
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 22px;
+      padding: 16px;
+      min-height: 218px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .event-type {
+      display:inline-flex; align-self:flex-start;
+      border-radius: 999px;
+      padding: 6px 10px;
+      font-size: 12px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      color: #334155;
+      margin-bottom: 12px;
+    }
+    .event-title { font-size: 18px; font-weight: 700; line-height: 1.25; margin-bottom: 8px; }
+    .event-meta { color:#475569; line-height: 1.55; font-size: 14px; }
+    .event-actions { margin-top: 14px; display:flex; justify-content:flex-end; }
+    .btn {
+      border: 0; background: #0f172a; color: white;
+      padding: 10px 14px; border-radius: 14px; cursor: pointer; font-weight: 600;
+    }
+    .btn.alt { background: white; color: #0f172a; border: 1px solid #cbd5e1; }
+
+    .empty {
+      display:none; padding:24px; text-align:center; border:1px dashed #cbd5e1;
+      border-radius:18px; color:#64748b; background:#fff;
+    }
+
+    .cover {
+      height: 200px;
+      background: linear-gradient(135deg, #e2e8f0, #f8fafc);
+      border-top-left-radius: 22px; border-top-right-radius: 22px;
+    }
+    .detail-shell { overflow:hidden; padding: 0; }
+    .detail-body { padding: 22px; }
+    .detail-type {
+      display:inline-flex; border-radius:999px; padding:6px 10px;
+      font-size:12px; background:#f8fafc; border:1px solid #e2e8f0; color:#334155;
+    }
+    .detail-title { font-size: 32px; line-height: 1.12; margin: 12px 0 8px; }
+    .detail-meta { color:#64748b; line-height: 1.6; }
+    .detail-grid {
+      display:grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 18px;
+    }
+    .info {
+      border:1px solid #e2e8f0; background:#fff; border-radius:18px; padding:14px;
+    }
+    .info-label { font-size: 13px; color:#64748b; margin-bottom: 6px; }
+    .info-value { font-weight: 600; line-height: 1.4; }
+    .detail-description { margin-top: 20px; color:#475569; line-height: 1.75; }
+    .actions { display:flex; flex-wrap:wrap; gap:10px; margin-top:20px; }
+    .notice {
+      display:none; margin-top:14px; padding:14px 16px; border-radius:16px;
+      background:#f8fafc; border:1px solid #e2e8f0; color:#475569; line-height:1.55; font-size:14px;
+    }
+    .notice.show { display:block; }
+
+    .spec-note {
+      margin: 10px 0 18px;
+      padding: 12px 14px;
+      border-radius: 16px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      color: #475569;
+      line-height: 1.55;
+      font-size: 14px;
+    }
+
+    @media (max-width: 1180px) {
+      .layout { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 900px) {
+      .event-grid { grid-template-columns: repeat(2, 1fr); }
+      .selector-grid { grid-template-columns: repeat(2, 1fr); }
+      .detail-grid { grid-template-columns: repeat(2, 1fr); }
+      h1 { font-size: 36px; }
+      .hero h2 { font-size: 28px; }
+      .detail-title { font-size: 28px; }
+    }
+    @media (max-width: 560px) {
+      .event-grid { grid-template-columns: repeat(2, 1fr); }
+      .detail-grid { grid-template-columns: 1fr; }
+      .wrap { padding: 24px 14px 56px; }
+      .event-card { min-height: 200px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="eyebrow">Klikabilni prototip / dvije varijante</div>
+    <h1>Duhovne obnove i hodočašća</h1>
+    <div class="lead">Ista logika proizvoda prikazana u dvije forme: jedna više kao specifikacija za dogovor, druga više kao gotov proizvod za prezentaciju. Obje su funkcionalne: filtriraju, prikazuju lokaciju i pune detalje događaja.</div>
+
+    <div class="tabs">
+      <button class="tab active" data-target="specVar">Varijanta 1 — specifikacija</button>
+      <button class="tab" data-target="prodVar">Varijanta 2 — produkt</button>
+    </div>
+
+    <div id="specVar" class="variant active">
+      <div class="layout">
+        <section class="panel">
+          <div class="hero">
+            <div class="eyebrow" style="color:#cbd5e1">Varijanta 1</div>
+            <h2>Što ima ovaj vikend blizu tebe</h2>
+            <p>Pregled koji je više “specifikacijski”: jasno pokazuje kako radi logika početne stranice, filtera i matrice događaja.</p>
+            <div class="chips">
+              <button class="chip active weekend">Ovaj vikend</button>
+              <button class="chip active nearby">U blizini</button>
+              <button class="chip searchToggle">Pretraži</button>
+            </div>
+            <div class="search-panel">
+              <div class="search-title">Kategorije</div>
+              <div class="search-note">Za ovu verziju tip događaja radi kao jedan aktivan izbor.</div>
+              <div class="selector-grid types"></div>
+              <div class="search-title">Duhovnici</div>
+              <div class="search-note">Duhovnici se mogu odabrati u više kombinacija.</div>
+              <div class="selector-grid leaders"></div>
+            </div>
+          </div>
+
+          <div class="spec-note">
+            Desktop: matrica 3 × 3. Mobitel: 2 stupca i vertikalni scroll. Lokacija ostaje vidljiva odmah na kartici.
+          </div>
+
+          <div class="section-head">
+            <h3>Ovaj vikend blizu tebe</h3>
+            <div class="small resultCount">9 događaja</div>
+          </div>
+
+          <div class="event-grid eventGrid"></div>
+          <div class="empty emptyState">Nema događaja za odabranu kombinaciju.</div>
+        </section>
+
+        <section class="panel detailPane">
+          <div class="eyebrow">Detalj događaja</div>
+          <div class="panel detail-shell" style="margin-top:12px">
+            <div class="cover"></div>
+            <div class="detail-body">
+              <div class="detail-type">Duhovna obnova</div>
+              <div class="detail-title">Klikni na događaj</div>
+              <div class="detail-meta">Ovdje se puni desni panel kada korisnik klikne na “Detalji”.</div>
+
+              <div class="detail-grid">
+                <div class="info"><div class="info-label">Datum</div><div class="info-value">—</div></div>
+                <div class="info"><div class="info-label">Lokacija</div><div class="info-value">—</div></div>
+                <div class="info"><div class="info-label">Voditelj</div><div class="info-value">—</div></div>
+              </div>
+
+              <div class="detail-description">
+                Sažet, jasan opis događaja. Ovdje se prikazuje konkretan sadržaj odabranog događaja.
+              </div>
+
+              <div class="actions">
+                <button class="btn alt cta1">Polasci i dolasci</button>
+                <button class="btn alt cta2">Obavijestite me</button>
+              </div>
+              <div class="notice">Uskoro - radimo na projektu. Božiji blagoslov</div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <div id="prodVar" class="variant">
+      <div class="layout">
+        <section class="panel">
+          <div class="hero">
+            <div class="eyebrow" style="color:#cbd5e1">Varijanta 2</div>
+            <h2>Što ima ovaj vikend blizu tebe</h2>
+            <p>Prikaz koji više djeluje kao gotov proizvod: isti sadržaj i ista logika, ali s naglašenijim “feelingom” stvarne početne stranice.</p>
+            <div class="chips">
+              <button class="chip active weekend">Ovaj vikend</button>
+              <button class="chip active nearby">U blizini</button>
+              <button class="chip searchToggle">Pretraži</button>
+            </div>
+            <div class="search-panel">
+              <div class="search-title">Kategorije</div>
+              <div class="search-note">Za ovu verziju tip događaja radi kao jedan aktivan izbor.</div>
+              <div class="selector-grid types"></div>
+              <div class="search-title">Duhovnici</div>
+              <div class="search-note">Duhovnici se mogu odabrati u više kombinacija.</div>
+              <div class="selector-grid leaders"></div>
+            </div>
+          </div>
+
+          <div class="section-head">
+            <h3>Ovaj vikend blizu tebe</h3>
+            <div class="small resultCount">9 događaja</div>
+          </div>
+
+          <div class="event-grid eventGrid"></div>
+          <div class="empty emptyState">Nema događaja za odabranu kombinaciju.</div>
+        </section>
+
+        <section class="panel detailPane">
+          <div class="eyebrow">Detalj događaja</div>
+          <div class="panel detail-shell" style="margin-top:12px">
+            <div class="cover"></div>
+            <div class="detail-body">
+              <div class="detail-type">Duhovna obnova</div>
+              <div class="detail-title">Klikni na događaj</div>
+              <div class="detail-meta">Ovdje se puni desni panel kada korisnik klikne na “Detalji”.</div>
+
+              <div class="detail-grid">
+                <div class="info"><div class="info-label">Datum</div><div class="info-value">—</div></div>
+                <div class="info"><div class="info-label">Lokacija</div><div class="info-value">—</div></div>
+                <div class="info"><div class="info-label">Voditelj</div><div class="info-value">—</div></div>
+              </div>
+
+              <div class="detail-description">
+                Sažet, jasan opis događaja. Ovdje se prikazuje konkretan sadržaj odabranog događaja.
+              </div>
+
+              <div class="actions">
+                <button class="btn alt cta1">Polasci i dolasci</button>
+                <button class="btn alt cta2">Obavijestite me</button>
+              </div>
+              <div class="notice">Uskoro - radimo na projektu. Božiji blagoslov</div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+<script>
+const events = [
+  {
+    title: "Korizmena duhovna obnova srca",
+    type: "Duhovna obnova",
+    leader: "fra Ivan Matić",
+    date: "12–14. travnja",
+    location: "Zagreb",
+    venue: "Dubrava",
+    description: "Vikend obnova s naglaskom na molitvu, ispovijed, klanjanje i predavanja o osobnom obraćenju."
+  },
+  {
+    title: "Vikend za bračne parove",
+    type: "Duhovna obnova",
+    leader: "don Damir Stojić",
+    date: "20. travnja",
+    location: "Samobor",
+    venue: "Kuća susreta",
+    description: "Dan sabranosti i duhovne obnove za bračne parove, uz predavanja, zajedničku molitvu i vrijeme za razgovor."
+  },
+  {
+    title: "Hodočašće u Međugorje",
+    type: "Hodočašće",
+    leader: "fra Marinko Šakota",
+    date: "27. travnja",
+    location: "Međugorje",
+    venue: "Župa sv. Jakova",
+    description: "Jednodnevno hodočašće s križnim putem, misom i zajedničkim molitvenim programom."
+  },
+  {
+    title: "Seminar duhovnog rasta",
+    type: "Seminar",
+    leader: "p. Ike Mandurić",
+    date: "10. svibnja",
+    location: "Zagreb",
+    venue: "Studentski centar",
+    description: "Jednodnevni seminar s naglaskom na formaciju, duhovni rast i konkretan život vjere."
+  },
+  {
+    title: "Molitveni susret mladih",
+    type: "Susret",
+    leader: "fra Ivan Matić",
+    date: "18. travnja",
+    location: "Split",
+    venue: "Dominikanski samostan",
+    description: "Večernji susret mladih uz slavljenje, nagovor, klanjanje i svjedočanstva."
+  },
+  {
+    title: "Duhovna obnova za obitelji",
+    type: "Duhovna obnova",
+    leader: "don Damir Stojić",
+    date: "4–5. svibnja",
+    location: "Rijeka",
+    venue: "Pastoralni centar",
+    description: "Obiteljski vikend s katehezama, dječjim programom i prostorom za zajedničku molitvu."
+  },
+  {
+    title: "Hodočašće Majci Božjoj Bistričkoj",
+    type: "Hodočašće",
+    leader: "p. Ike Mandurić",
+    date: "11. svibnja",
+    location: "Marija Bistrica",
+    venue: "Nacionalno svetište",
+    description: "Zajedničko hodočašće s pobožnošću, misom i molitvom za obitelji i mlade."
+  },
+  {
+    title: "Susret karizmatske obnove",
+    type: "Susret",
+    leader: "fra Marinko Šakota",
+    date: "25. travnja",
+    location: "Osijek",
+    venue: "Dvorana sv. Josipa",
+    description: "Molitveni susret s naglaskom na slavljenje, pouku i zajedničko zazivanje Duha Svetoga."
+  },
+  {
+    title: "Seminar o razlučivanju poziva",
+    type: "Seminar",
+    leader: "fra Ivan Matić",
+    date: "17. svibnja",
+    location: "Zadar",
+    venue: "Nadbiskupijsko sjemenište",
+    description: "Dan promišljanja i razlučivanja životnog poziva uz predavanja, tišinu i razgovor."
+  }
+];
+
+const eventTypes = ["Duhovna obnova", "Hodočašće", "Seminar", "Susret"];
+const leaders = ["fra Ivan Matić", "don Damir Stojić", "fra Marinko Šakota", "p. Ike Mandurić"];
+
+function setupVariant(variantEl) {
+  const eventGrid = variantEl.querySelector(".eventGrid");
+  const resultCount = variantEl.querySelector(".resultCount");
+  const emptyState = variantEl.querySelector(".emptyState");
+  const searchPanel = variantEl.querySelector(".search-panel");
+  const searchToggle = variantEl.querySelector(".searchToggle");
+  const typesWrap = variantEl.querySelector(".types");
+  const leadersWrap = variantEl.querySelector(".leaders");
+  const detailPane = variantEl.querySelector(".detailPane");
+  const notice = detailPane.querySelector(".notice");
+
+  let selectedType = null;
+  let selectedLeaders = new Set();
+
+  searchToggle.addEventListener("click", () => {
+    searchPanel.classList.toggle("open");
+    searchToggle.classList.toggle("active");
+  });
+
+  eventTypes.forEach(type => {
+    const el = document.createElement("div");
+    el.className = "selector";
+    el.textContent = type;
+    el.addEventListener("click", () => {
+      if (selectedType === type) {
+        selectedType = null;
+        el.classList.remove("selected");
+      } else {
+        selectedType = type;
+        [...typesWrap.children].forEach(c => c.classList.remove("selected"));
+        el.classList.add("selected");
+      }
+      render();
+    });
+    typesWrap.appendChild(el);
+  });
+
+  leaders.forEach(leader => {
+    const el = document.createElement("div");
+    el.className = "selector";
+    el.textContent = leader;
+    el.addEventListener("click", () => {
+      if (selectedLeaders.has(leader)) {
+        selectedLeaders.delete(leader);
+        el.classList.remove("selected");
+      } else {
+        selectedLeaders.add(leader);
+        el.classList.add("selected");
+      }
+      render();
+    });
+    leadersWrap.appendChild(el);
+  });
+
+  function updateDetail(ev) {
+    detailPane.querySelector(".detail-type").textContent = ev.type;
+    detailPane.querySelector(".detail-title").textContent = ev.title;
+    detailPane.querySelector(".detail-meta").textContent = `${ev.leader} · ${ev.location}, ${ev.venue} · ${ev.date}`;
+    const infoValues = detailPane.querySelectorAll(".info-value");
+    infoValues[0].textContent = ev.date;
+    infoValues[1].textContent = `${ev.location}, ${ev.venue}`;
+    infoValues[2].textContent = ev.leader;
+    detailPane.querySelector(".detail-description").textContent = ev.description;
+    notice.classList.remove("show");
+  }
+
+  function render() {
+    eventGrid.innerHTML = "";
+    const filtered = events.filter(ev => {
+      const typeMatch = selectedType ? ev.type === selectedType : true;
+      const leaderMatch = selectedLeaders.size ? selectedLeaders.has(ev.leader) : true;
+      return typeMatch && leaderMatch;
+    });
+
+    resultCount.textContent = `${filtered.length} ${filtered.length === 1 ? "događaj" : "događaja"}`;
+    emptyState.style.display = filtered.length ? "none" : "block";
+
+    filtered.forEach(ev => {
+      const card = document.createElement("div");
+      card.className = "event-card";
+      card.innerHTML = `
+        <div>
+          <div class="event-type">${ev.type}</div>
+          <div class="event-title">${ev.title}</div>
+          <div class="event-meta">
+            ${ev.leader}<br>
+            ${ev.date}<br>
+            ${ev.location}
+          </div>
+        </div>
+        <div class="event-actions">
+          <button class="btn">Detalji</button>
+        </div>
+      `;
+      card.querySelector(".btn").addEventListener("click", () => {
+        updateDetail(ev);
+        detailPane.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+      eventGrid.appendChild(card);
+    });
+  }
+
+  detailPane.querySelector(".cta1").addEventListener("click", () => notice.classList.add("show"));
+  detailPane.querySelector(".cta2").addEventListener("click", () => notice.classList.add("show"));
+
+  render();
+  updateDetail(events[0]);
+}
+
+document.querySelectorAll(".variant").forEach(setupVariant);
+
+document.querySelectorAll(".tab").forEach(tab => {
+  tab.addEventListener("click", () => {
+    document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+    document.querySelectorAll(".variant").forEach(v => v.classList.remove("active"));
+    tab.classList.add("active");
+    document.getElementById(tab.dataset.target).classList.add("active");
+  });
+});
+</script>
+</body>
+</html>

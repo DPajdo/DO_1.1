@@ -1,0 +1,183 @@
+{
+  "places": [
+    { "id": "zagreb", "name": "Zagreb", "slug": "zagreb" },
+    { "id": "samobor", "name": "Samobor", "slug": "samobor" },
+    { "id": "medugorje", "name": "Međugorje", "slug": "medugorje" },
+    { "id": "split", "name": "Split", "slug": "split" },
+    { "id": "rijeka", "name": "Rijeka", "slug": "rijeka" },
+    { "id": "marija-bistrica", "name": "Marija Bistrica", "slug": "marija-bistrica" },
+    { "id": "osijek", "name": "Osijek", "slug": "osijek" },
+    { "id": "zadar", "name": "Zadar", "slug": "zadar" }
+  ],
+  "leaders": [
+    { "id": "fra-ivan-matic", "name": "fra Ivan Matić" },
+    { "id": "don-damir-stojic", "name": "don Damir Stojić" },
+    { "id": "fra-marinko-sakota", "name": "fra Marinko Šakota" },
+    { "id": "p-ike-manduric", "name": "p. Ike Mandurić" },
+    { "id": "fra-ante-vuckovic", "name": "fra Ante Vučković" },
+    { "id": "don-mihovil-stojic", "name": "don Mihovil Stojić" },
+    { "id": "fra-stjepan-brcina", "name": "fra Stjepan Brčina" },
+    { "id": "vlc-odilon-singbo", "name": "vlč. Odilon Singbo" }
+  ],
+  "events": [
+    {
+      "id": "korizmena-duhovna-obnova-srca",
+      "title": "Korizmena duhovna obnova srca",
+      "type": "Duhovna obnova",
+      "place_id": "zagreb",
+      "venue": "Dubrava",
+      "start_date": "2026-04-12",
+      "end_date": "2026-04-14",
+      "date_label": "12–14. travnja",
+      "description": "Vikend obnova s naglaskom na molitvu, ispovijed, klanjanje i predavanja o osobnom obraćenju."
+    },
+    {
+      "id": "vikend-za-bracne-parove",
+      "title": "Vikend za bračne parove",
+      "type": "Duhovna obnova",
+      "place_id": "samobor",
+      "venue": "Kuća susreta",
+      "start_date": "2026-04-20",
+      "end_date": "2026-04-20",
+      "date_label": "20. travnja",
+      "description": "Dan sabranosti i duhovne obnove za bračne parove, uz predavanja, zajedničku molitvu i vrijeme za razgovor."
+    },
+    {
+      "id": "hodocasce-u-medugorje",
+      "title": "Hodočašće u Međugorje",
+      "type": "Hodočašće",
+      "place_id": "medugorje",
+      "venue": "Župa sv. Jakova",
+      "start_date": "2026-04-27",
+      "end_date": "2026-04-27",
+      "date_label": "27. travnja",
+      "description": "Jednodnevno hodočašće s križnim putem, misom i zajedničkim molitvenim programom."
+    },
+    {
+      "id": "seminar-duhovnog-rasta",
+      "title": "Seminar duhovnog rasta",
+      "type": "Seminar",
+      "place_id": "zagreb",
+      "venue": "Studentski centar",
+      "start_date": "2026-05-10",
+      "end_date": "2026-05-10",
+      "date_label": "10. svibnja",
+      "description": "Jednodnevni seminar s naglaskom na formaciju, duhovni rast i konkretan život vjere."
+    },
+    {
+      "id": "molitveni-susret-mladih",
+      "title": "Molitveni susret mladih",
+      "type": "Susret",
+      "place_id": "split",
+      "venue": "Dominikanski samostan",
+      "start_date": "2026-04-18",
+      "end_date": "2026-04-18",
+      "date_label": "18. travnja",
+      "description": "Večernji susret mladih uz slavljenje, nagovor, klanjanje i svjedočanstva."
+    },
+    {
+      "id": "duhovna-obnova-za-obitelji",
+      "title": "Duhovna obnova za obitelji",
+      "type": "Duhovna obnova",
+      "place_id": "rijeka",
+      "venue": "Pastoralni centar",
+      "start_date": "2026-05-04",
+      "end_date": "2026-05-05",
+      "date_label": "4–5. svibnja",
+      "description": "Obiteljski vikend s katehezama, dječjim programom i prostorom za zajedničku molitvu."
+    },
+    {
+      "id": "hodocasce-majci-bozjoj-bistrickoj",
+      "title": "Hodočašće Majci Božjoj Bistričkoj",
+      "type": "Hodočašće",
+      "place_id": "marija-bistrica",
+      "venue": "Nacionalno svetište",
+      "start_date": "2026-05-11",
+      "end_date": "2026-05-11",
+      "date_label": "11. svibnja",
+      "description": "Zajedničko hodočašće s pobožnošću, misom i molitvom za obitelji i mlade."
+    },
+    {
+      "id": "susret-karizmatske-obnove",
+      "title": "Susret karizmatske obnove",
+      "type": "Susret",
+      "place_id": "osijek",
+      "venue": "Dvorana sv. Josipa",
+      "start_date": "2026-04-25",
+      "end_date": "2026-04-25",
+      "date_label": "25. travnja",
+      "description": "Molitveni susret s naglaskom na slavljenje, pouku i zajedničko zazivanje Duha Svetoga."
+    },
+    {
+      "id": "seminar-o-razlucivanju-poziva",
+      "title": "Seminar o razlučivanju poziva",
+      "type": "Seminar",
+      "place_id": "zadar",
+      "venue": "Nadbiskupijsko sjemenište",
+      "start_date": "2026-05-17",
+      "end_date": "2026-05-17",
+      "date_label": "17. svibnja",
+      "description": "Dan promišljanja i razlučivanja životnog poziva uz predavanja, tišinu i razgovor."
+    },
+    {
+      "id": "duhovna-obnova-za-mlade-odrasle",
+      "title": "Duhovna obnova za mlade odrasle",
+      "type": "Duhovna obnova",
+      "place_id": "split",
+      "venue": "Pastoralni centar",
+      "start_date": "2026-05-03",
+      "end_date": "2026-05-03",
+      "date_label": "3. svibnja",
+      "description": "Obnova usmjerena mladim odraslima s naglaskom na molitvu, odluke i životni poziv."
+    },
+    {
+      "id": "hodocasce-na-trsat",
+      "title": "Hodočašće na Trsat",
+      "type": "Hodočašće",
+      "place_id": "rijeka",
+      "venue": "Svetište Majke Božje Trsatske",
+      "start_date": "2026-05-24",
+      "end_date": "2026-05-24",
+      "date_label": "24. svibnja",
+      "description": "Zajednički odlazak u svetište s misom, križnim putem i marijanskom pobožnošću."
+    },
+    {
+      "id": "susret-slavljenja-i-klanjanja",
+      "title": "Susret slavljenja i klanjanja",
+      "type": "Molitveni susret",
+      "place_id": "zagreb",
+      "venue": "Dvorana Vijenac",
+      "start_date": "2026-05-09",
+      "end_date": "2026-05-09",
+      "date_label": "9. svibnja",
+      "description": "Večernji susret slavljenja i klanjanja s kratkim nagovorom i molitvom za zajedništvo."
+    },
+    {
+      "id": "tribina-o-nadi-i-poslanju",
+      "title": "Tribina o nadi i poslanju",
+      "type": "Tribina",
+      "place_id": "zagreb",
+      "venue": "Dvorana Vijenac",
+      "start_date": "2026-05-16",
+      "end_date": "2026-05-16",
+      "date_label": "16. svibnja",
+      "description": "Simulirani dodatni događaj za MVP prezentaciju koji okuplja mlade i obitelji uz svjedočanstva, kratko predavanje i zajedničku molitvu."
+    }
+  ],
+  "eventLeaders": [
+    { "event_id": "korizmena-duhovna-obnova-srca", "leader_id": "fra-ivan-matic" },
+    { "event_id": "vikend-za-bracne-parove", "leader_id": "don-damir-stojic" },
+    { "event_id": "hodocasce-u-medugorje", "leader_id": "fra-marinko-sakota" },
+    { "event_id": "seminar-duhovnog-rasta", "leader_id": "p-ike-manduric" },
+    { "event_id": "molitveni-susret-mladih", "leader_id": "fra-ivan-matic" },
+    { "event_id": "duhovna-obnova-za-obitelji", "leader_id": "don-damir-stojic" },
+    { "event_id": "hodocasce-majci-bozjoj-bistrickoj", "leader_id": "p-ike-manduric" },
+    { "event_id": "susret-karizmatske-obnove", "leader_id": "fra-marinko-sakota" },
+    { "event_id": "seminar-o-razlucivanju-poziva", "leader_id": "fra-ivan-matic" },
+    { "event_id": "duhovna-obnova-za-mlade-odrasle", "leader_id": "fra-marinko-sakota" },
+    { "event_id": "hodocasce-na-trsat", "leader_id": "don-damir-stojic" },
+    { "event_id": "susret-slavljenja-i-klanjanja", "leader_id": "p-ike-manduric" },
+    { "event_id": "tribina-o-nadi-i-poslanju", "leader_id": "fra-stjepan-brcina" },
+    { "event_id": "tribina-o-nadi-i-poslanju", "leader_id": "vlc-odilon-singbo" }
+  ]
+}
