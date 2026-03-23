@@ -42,6 +42,25 @@ it('supports weekend and nearby filters at the same time', async () => {
   expect(payload.items.every((item) => item.placeSlug === 'zagreb')).toBe(true)
 })
 
+it('returns upcoming weekend-like events when current weekend has no matches', async () => {
+  await seedTestDatabase()
+
+  const payload = await fetchDiscoveryEvents(
+    {
+      weekend: true,
+      nearby: false,
+      place: 'all',
+      leaders: [],
+      type: null,
+      page: 1
+    },
+    { now: new Date('2026-03-23T12:00:00Z') }
+  )
+
+  expect(payload.total).toBeGreaterThan(0)
+  expect(payload.items.length).toBeGreaterThan(0)
+})
+
 it('supports type and leader filters with detail-ready payload fields', async () => {
   const repository = await seedTestDatabase()
   const fraIvanMatic = repository.snapshot.leaders.find((leader) => leader.name === 'fra Ivan Matić')

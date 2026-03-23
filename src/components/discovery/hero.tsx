@@ -1,3 +1,5 @@
+import { discoveryCopy } from '@/lib/discovery/copy'
+
 type HeroProps = {
   isSearchOpen: boolean
   weekendActive: boolean
@@ -17,11 +19,8 @@ export default function Hero({
 }: HeroProps) {
   return (
     <section className="discovery-hero" aria-labelledby="hero-title">
-      <h2 id="hero-title">Što ima za tebe, za tvoj duhovni rast</h2>
-      <p>
-        Pronađi događaje koji te vode dublje u vjeru kroz vikend obnove, hodočašća i susrete u
-        zajednici.
-      </p>
+      <h2 id="hero-title">{discoveryCopy.heroTitle}</h2>
+      <p>{discoveryCopy.heroDescription}</p>
       <div className="quick-filters" aria-label="Brzi filteri">
         <button
           type="button"
@@ -29,7 +28,7 @@ export default function Hero({
           data-selected={weekendActive ? 'true' : 'false'}
           onClick={onToggleWeekend}
         >
-          Ovaj vikend
+          {discoveryCopy.quickFilters.weekend}
         </button>
         <button
           type="button"
@@ -37,7 +36,7 @@ export default function Hero({
           data-selected={nearbyActive ? 'true' : 'false'}
           onClick={onToggleNearby}
         >
-          U blizini
+          {discoveryCopy.quickFilters.nearby}
         </button>
         <button
           type="button"
@@ -46,7 +45,7 @@ export default function Hero({
           aria-controls="search-panel"
           onClick={onToggleSearch}
         >
-          Pretraži
+          {discoveryCopy.quickFilters.search}
         </button>
       </div>
     </section>

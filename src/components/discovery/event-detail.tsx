@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { DiscoveryEventSummary } from '@/lib/types/discovery'
+import { discoveryCopy } from '@/lib/discovery/copy'
 
 type EventDetailProps = {
   event: DiscoveryEventSummary
@@ -18,22 +19,22 @@ export default function EventDetail({ event, placeholderMessage }: EventDetailPr
   }
 
   return (
-    <aside className="event-detail" aria-label="Detalji događaja">
+    <aside className="event-detail" aria-label={discoveryCopy.sections.eventDetail}>
       <div className="event-detail-thumbnail" data-testid="event-detail-thumbnail" aria-hidden="true" />
       <p className="event-type">{event.type}</p>
-      <h4>{event.title}</h4>
-      <p>{event.leaders.join(', ')}</p>
-      <p>{event.dateLabel}</p>
-      <p>{event.placeName}</p>
-      <p>{event.venue}</p>
-      <p>{event.description}</p>
+      <h4 className="detail-title">{event.title}</h4>
+      <p className="detail-meta">{event.leaders.join(', ')}</p>
+      <p className="detail-meta">{event.dateLabel}</p>
+      <p className="detail-meta">{event.placeName}</p>
+      <p className="detail-meta">{event.venue}</p>
+      <p className="detail-description">{event.description}</p>
 
       <div className="event-detail-actions">
-        <button type="button" onClick={showPlaceholder}>
-          Polasci i dolasci
+        <button type="button" className="btn btn-secondary" onClick={showPlaceholder}>
+          {discoveryCopy.detail.transport}
         </button>
-        <button type="button" onClick={showPlaceholder}>
-          Obavijestite me
+        <button type="button" className="btn btn-secondary" onClick={showPlaceholder}>
+          {discoveryCopy.detail.notify}
         </button>
       </div>
 

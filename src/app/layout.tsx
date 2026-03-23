@@ -1,10 +1,11 @@
 import type { Metadata } from 'next'
 import type { ReactNode } from 'react'
 import './globals.css'
+import { discoveryCopy } from '@/lib/discovery/copy'
 
 export const metadata: Metadata = {
-  title: 'Discovery MVP',
-  description: 'Duhovne obnove i hodočašća'
+  title: discoveryCopy.pageTitle,
+  description: discoveryCopy.heroDescription
 }
 
 type RootLayoutProps = Readonly<{

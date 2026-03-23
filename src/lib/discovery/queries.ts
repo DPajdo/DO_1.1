@@ -17,12 +17,22 @@ type FetchDiscoveryEventsOptions = {
 }
 
 const NEARBY_PLACE_SLUG = 'zagreb'
+const REFERENCE_DATA_TTL_MS = 60_000
+
+type DiscoveryReferenceData = {
+  places: DiscoveryDatabasePlaceRow[]
+  leaders: DiscoveryDatabaseLeaderRow[]
+  eventTypes: { type: string }[]
+  fetchedAt: number
+}
 
 type QueryFilterContext = {
   placeIds?: string[]
   eventIds?: string[]
   weekendRange?: { start: string; end: string }
 }
+
+let referenceDataCache: DiscoveryReferenceData | null = null
 
 function sortByName(a: { name: string }, b: { name: string }) {
   return a.name.localeCompare(b.name, 'hr')
@@ -125,6 +135,86 @@ function mapEventSummaries(
   })
 }
 
+function parseIsoDate(value: string) {
+  return new Date(`${value}T00:00:00.000Z`)
+}
+
+function addUtcDays(date: Date, days: number) {
+  const next = new Date(date)
+  next.setUTCDate(next.getUTCDate() + days)
+
+  return next
+}
+
+function eventTouchesWeekend(startDate: string, endDate: string) {
+  let cursor = parseIsoDate(startDate)
+  const end = parseIsoDate(endDate)
+
+  while (cursor <= end) {
+    const day = cursor.getUTCDay()
+
+    if (day === 0 || day === 6) {
+      return true
+    }
+
+    cursor = addUtcDays(cursor, 1)
+  }
+
+  return false
+}
+
+async function loadReferenceData(supabase: ReturnType<typeof createSupabaseServerClient>) {
+  if (referenceDataCache && Date.now() - referenceDataCache.fetchedAt < REFERENCE_DATA_TTL_MS) {
+    return referenceDataCache
+  }
+
+  const [places, leaders, eventTypes] = await Promise.all([
+    supabase.fetchRows<DiscoveryDatabasePlaceRow>('places?select=id,name,slug'),
+    supabase.fetchRows<DiscoveryDatabaseLeaderRow>('leaders?select=id,name'),
+    supabase.fetchRows<{ type: string }>('events?select=type')
+  ])
+
+  referenceDataCache = {
+    places,
+    leaders,
+    eventTypes,
+    fetchedAt: Date.now()
+  }
+
+  return referenceDataCache
+}
+
+async function resolveWeekendFallbackEventIds(
+  supabase: ReturnType<typeof createSupabaseServerClient>,
+  filters: DiscoveryFilters,
+  context: Pick<QueryFilterContext, 'placeIds' | 'eventIds'>
+) {
+  const params = new URLSearchParams({
+    select: 'id,start_date,end_date',
+    order: 'start_date.asc,title.asc'
+  })
+
+  if (filters.type) {
+    params.set('type', `eq.${filters.type}`)
+  }
+
+  if (context.placeIds && context.placeIds.length > 0) {
+    params.set('place_id', asInFilter(context.placeIds))
+  }
+
+  if (context.eventIds && context.eventIds.length > 0) {
+    params.set('id', asInFilter(context.eventIds))
+  }
+
+  const rows = await supabase.fetchRows<{ id: string; start_date: string; end_date: string }>(
+    `events?${params.toString()}`
+  )
+
+  return rows
+    .filter((row) => eventTouchesWeekend(row.start_date, row.end_date))
+    .map((row) => row.id)
+}
+
 async function resolvePlaceIds(
   filters: DiscoveryFilters,
   allPlaces: DiscoveryDatabasePlaceRow[]
@@ -157,11 +247,7 @@ export async function fetchDiscoveryEvents(
   const page = Number.isInteger(filters.page) && filters.page > 0 ? filters.page : 1
   const supabase = createSupabaseServerClient()
 
-  const [places, leaders, eventTypes] = await Promise.all([
-    supabase.fetchRows<DiscoveryDatabasePlaceRow>('places?select=id,name,slug'),
-    supabase.fetchRows<DiscoveryDatabaseLeaderRow>('leaders?select=id,name'),
-    supabase.fetchRows<{ type: string }>('events?select=type')
-  ])
+  const { places, leaders, eventTypes } = await loadReferenceData(supabase)
 
   const filterOptions = createFilterOptions(places, leaders, eventTypes)
   const placeIds = await resolvePlaceIds(filters, places)
@@ -207,7 +293,29 @@ export async function fetchDiscoveryEvents(
     { includePagination: true, page }
   )
 
-  const { rows: events, total } = await supabase.fetchRowsWithCount<DiscoveryDatabaseEventRow>(eventsResource)
+  let { rows: events, total } = await supabase.fetchRowsWithCount<DiscoveryDatabaseEventRow>(eventsResource)
+
+  if (filters.weekend && total === 0) {
+    const weekendFallbackEventIds = await resolveWeekendFallbackEventIds(supabase, filters, {
+      placeIds,
+      eventIds: filteredEventIds
+    })
+
+    if (weekendFallbackEventIds.length > 0) {
+      const fallbackResource = buildEventsResource(
+        filters,
+        {
+          placeIds,
+          eventIds: uniqueStrings(weekendFallbackEventIds)
+        },
+        { includePagination: true, page }
+      )
+      const fallbackResponse = await supabase.fetchRowsWithCount<DiscoveryDatabaseEventRow>(fallbackResource)
+      events = fallbackResponse.rows
+      total = fallbackResponse.total
+    }
+  }
+
   const pageCount = Math.max(1, Math.ceil(total / DISCOVERY_PAGE_SIZE))
 
   if (events.length === 0) {

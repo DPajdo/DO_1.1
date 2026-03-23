@@ -1,3 +1,5 @@
+import { discoveryCopy } from '@/lib/discovery/copy'
+
 type PaginationProps = {
   page: number
   pageCount: number
@@ -13,18 +15,16 @@ export default function Pagination({ page, pageCount, onPrevious, onNext }: Pagi
   return (
     <div className="pagination-row" aria-label="Paginacija">
       {canGoBack ? (
-        <button type="button" onClick={onPrevious}>
-          Nazad
+        <button type="button" className="btn btn-link" onClick={onPrevious}>
+          {discoveryCopy.pagination.previous}
         </button>
       ) : (
         <span className="pagination-spacer" aria-hidden="true" />
       )}
-      <p>
-        Stranica {page} / {safePageCount}
-      </p>
+      <p>{discoveryCopy.pagination.pageLabel(page, safePageCount)}</p>
       {canGoForward ? (
-        <button type="button" onClick={onNext}>
-          Vidi još
+        <button type="button" className="btn btn-link" onClick={onNext}>
+          {discoveryCopy.pagination.next}
         </button>
       ) : (
         <span className="pagination-spacer" aria-hidden="true" />

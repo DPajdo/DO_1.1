@@ -7,8 +7,9 @@ import SearchPanel from '@/components/discovery/search-panel'
 import EventsGrid from '@/components/discovery/events-grid'
 import Pagination from '@/components/discovery/pagination'
 import EventDetail from '@/components/discovery/event-detail'
+import { discoveryCopy } from '@/lib/discovery/copy'
 
-const CTA_PLACEHOLDER_MESSAGE = 'Uskoro - radimo na projektu. Božiji blagoslov'
+const CTA_PLACEHOLDER_MESSAGE = discoveryCopy.status.ctaPlaceholder
 
 type DiscoveryPageClientProps = {
   initialData: DiscoveryPayload
@@ -116,7 +117,7 @@ export default function DiscoveryPageClient({ initialData }: DiscoveryPageClient
 
       filtersRef.current = currentFilters
       setFilters(currentFilters)
-      setErrorMessage('Neuspješno učitavanje događaja. Pokušaj ponovno.')
+      setErrorMessage(discoveryCopy.status.fetchError)
       return
     }
   }
@@ -212,7 +213,7 @@ export default function DiscoveryPageClient({ initialData }: DiscoveryPageClient
   return (
     <main aria-labelledby="page-title" className="app-shell discovery-shell">
       <header className="page-header">
-        <h1 id="page-title">Duhovne obnove i hodočašća</h1>
+        <h1 id="page-title">{discoveryCopy.pageTitle}</h1>
       </header>
 
       <div className="discovery-panel">
@@ -239,8 +240,8 @@ export default function DiscoveryPageClient({ initialData }: DiscoveryPageClient
 
         {errorMessage ? <p role="status">{errorMessage}</p> : null}
 
-        <section className="events-shell" aria-label="Duhovni događaji">
-          <h3>Duhovni događaji</h3>
+        <section className="events-shell" aria-label={discoveryCopy.sections.events}>
+          <h3>{discoveryCopy.sections.events}</h3>
           <div className="events-content">
             <div className="events-main">
               <EventsGrid items={data.items} onDetailsClick={handleDetailsClick} />
