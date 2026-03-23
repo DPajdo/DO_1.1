@@ -22,15 +22,16 @@ it('returns detail-ready event fields and filter datasets', async () => {
   const fraIvanMatic = seeded.snapshot.leaders.find((leader) => leader.name === 'fra Ivan Matić')
 
   const payload = await loadInitialDiscoveryPayload({ repository: seeded })
+  const targetEvent = payload.items.find((item) => item.title === 'Korizmena duhovna obnova srca')
 
-  expect(payload.items[0]).toMatchObject({
+  expect(targetEvent).toMatchObject({
     title: 'Korizmena duhovna obnova srca',
     type: 'Duhovna obnova',
     placeName: 'Zagreb',
     venue: 'Dubrava',
     dateLabel: '12–14. travnja'
   })
-  expect(payload.items[0]?.leaders.length).toBeGreaterThan(0)
+  expect(targetEvent?.leaders.length).toBeGreaterThan(0)
   expect(payload.filterOptions.types).toContain('Duhovna obnova')
   expect(payload.filterOptions.leaders).toContainEqual({
     id: fraIvanMatic?.id,

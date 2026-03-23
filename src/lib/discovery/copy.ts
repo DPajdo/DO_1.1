@@ -16,7 +16,8 @@ export const discoveryCopy = {
   },
   sections: {
     events: 'Duhovni događaji',
-    eventDetail: 'Detalji događaja'
+    eventDetail: 'Detalji događaja',
+    totalEventsLabel: (total: number) => `${total} događaja`
   },
   eventCard: {
     detailsLabel: 'Detalji',

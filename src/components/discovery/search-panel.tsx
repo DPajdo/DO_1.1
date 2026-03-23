@@ -51,7 +51,7 @@ export default function SearchPanel({
 }: SearchPanelProps) {
   const [typePage, setTypePage] = useState(0)
   const [leaderPage, setLeaderPage] = useState(0)
-  const [placePage, setPlacePage] = useState(0)
+  const [isPlaceMenuOpen, setIsPlaceMenuOpen] = useState(true)
 
   const typeChunks = useMemo(() => chunkArray(filterOptions.types, TRACK_SIZE), [filterOptions.types])
   const leaderChunks = useMemo(
@@ -62,11 +62,11 @@ export default function SearchPanel({
     () => [{ slug: 'all', name: discoveryCopy.searchPanel.allPlaces }, ...filterOptions.places],
     [filterOptions.places]
   )
-  const placeChunks = useMemo(() => chunkArray(placeOptions, TRACK_SIZE), [placeOptions])
+  const selectedPlaceLabel =
+    placeOptions.find((place) => place.slug === selectedPlace)?.name ?? discoveryCopy.searchPanel.allPlaces
 
   const safeTypePage = clampPage(typePage, typeChunks.length)
   const safeLeaderPage = clampPage(leaderPage, leaderChunks.length)
-  const safePlacePage = clampPage(placePage, placeChunks.length)
 
   return (
     <section id="search-panel" className="search-panel" aria-label="Search panel">
@@ -151,33 +151,24 @@ export default function SearchPanel({
       <div className="search-group">
         <div className="selector-head">
           <h3>{discoveryCopy.searchPanel.places}</h3>
-          <div className="arrows">
-            <button
-              type="button"
-              className="arrow"
-              onClick={() => setPlacePage((current) => clampPage(current - 1, placeChunks.length))}
-              disabled={safePlacePage === 0}
-              aria-label="Prethodne lokacije"
-            >
-              ‹
-            </button>
-            <button
-              type="button"
-              className="arrow"
-              onClick={() => setPlacePage((current) => clampPage(current + 1, placeChunks.length))}
-              disabled={safePlacePage >= placeChunks.length - 1}
-              aria-label="Sljedeće lokacije"
-            >
-              ›
-            </button>
-          </div>
         </div>
-        <div className="selector-track">
-          {placeChunks[safePlacePage].map((place) => (
+        <div className="location-row">
+          <button
+            type="button"
+            className="location-btn"
+            aria-expanded={isPlaceMenuOpen}
+            aria-controls="location-menu"
+            onClick={() => setIsPlaceMenuOpen((open) => !open)}
+          >
+            Lokacija: <span>{selectedPlaceLabel}</span> <span aria-hidden="true">▾</span>
+          </button>
+        </div>
+        <div id="location-menu" className={`location-menu${isPlaceMenuOpen ? ' open' : ''}`}>
+          {placeOptions.map((place) => (
             <button
               key={place.slug}
               type="button"
-              className="selector"
+              className="location-pill"
               data-selected={selectedPlace === place.slug ? 'true' : 'false'}
               onClick={() => onPlaceClick(place.slug)}
             >

@@ -14,10 +14,11 @@ export default function EventCard({ event, onDetailsClick }: EventCardProps) {
       <div className="event-meta">
         <p>{event.leaders.join(', ')}</p>
         <p>{event.dateLabel}</p>
-        <p>{event.placeName}</p>
-        <p>{event.venue}</p>
       </div>
       <div className="event-actions">
+        <p className="event-location">
+          <span>{event.placeName}</span>, <span>{event.venue}</span>
+        </p>
         <button
           type="button"
           className="btn btn-primary"

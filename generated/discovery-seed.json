@@ -37,9 +37,9 @@
       "type": "Duhovna obnova",
       "place_id": "samobor",
       "venue": "Kuća susreta",
-      "start_date": "2026-04-20",
-      "end_date": "2026-04-20",
-      "date_label": "20. travnja",
+      "start_date": "2026-03-28",
+      "end_date": "2026-03-28",
+      "date_label": "28. ožujka",
       "description": "Dan sabranosti i duhovne obnove za bračne parove, uz predavanja, zajedničku molitvu i vrijeme za razgovor."
     },
     {
@@ -70,9 +70,9 @@
       "type": "Susret",
       "place_id": "split",
       "venue": "Dominikanski samostan",
-      "start_date": "2026-04-18",
-      "end_date": "2026-04-18",
-      "date_label": "18. travnja",
+      "start_date": "2026-03-29",
+      "end_date": "2026-03-29",
+      "date_label": "29. ožujka",
       "description": "Večernji susret mladih uz slavljenje, nagovor, klanjanje i svjedočanstva."
     },
     {
@@ -103,9 +103,9 @@
       "type": "Susret",
       "place_id": "osijek",
       "venue": "Dvorana sv. Josipa",
-      "start_date": "2026-04-25",
-      "end_date": "2026-04-25",
-      "date_label": "25. travnja",
+      "start_date": "2026-03-28",
+      "end_date": "2026-03-28",
+      "date_label": "28. ožujka",
       "description": "Molitveni susret s naglaskom na slavljenje, pouku i zajedničko zazivanje Duha Svetoga."
     },
     {

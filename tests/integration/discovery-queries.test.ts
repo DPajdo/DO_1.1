@@ -42,7 +42,7 @@ it('supports weekend and nearby filters at the same time', async () => {
   expect(payload.items.every((item) => item.placeSlug === 'zagreb')).toBe(true)
 })
 
-it('returns upcoming weekend-like events when current weekend has no matches', async () => {
+it('returns only events from the actual current weekend range', async () => {
   await seedTestDatabase()
 
   const payload = await fetchDiscoveryEvents(
@@ -57,8 +57,27 @@ it('returns upcoming weekend-like events when current weekend has no matches', a
     { now: new Date('2026-03-23T12:00:00Z') }
   )
 
-  expect(payload.total).toBeGreaterThan(0)
-  expect(payload.items.length).toBeGreaterThan(0)
+  expect(payload.total).toBe(3)
+  expect(payload.items).toHaveLength(3)
+  expect(payload.items.map((item) => item.dateLabel)).toEqual(['28. ožujka', '28. ožujka', '29. ožujka'])
+})
+
+it('includes configured nearby places instead of only Zagreb', async () => {
+  await seedTestDatabase()
+
+  const payload = await fetchDiscoveryEvents({
+    weekend: false,
+    nearby: true,
+    place: 'all',
+    leaders: [],
+    type: null,
+    page: 1
+  })
+
+  const placeSlugs = new Set(payload.items.map((item) => item.placeSlug))
+
+  expect(placeSlugs.has('zagreb')).toBe(true)
+  expect(placeSlugs.has('samobor')).toBe(true)
 })
 
 it('supports type and leader filters with detail-ready payload fields', async () => {

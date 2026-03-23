@@ -1,4 +1,5 @@
 import { getWeekendRange } from '@/lib/discovery/weekend'
+import { discoveryParams } from '@/lib/discovery/params'
 import { createSupabaseServerClient } from '@/lib/supabase/server'
 import {
   DISCOVERY_PAGE_SIZE,
@@ -16,7 +17,6 @@ type FetchDiscoveryEventsOptions = {
   now?: Date
 }
 
-const NEARBY_PLACE_SLUG = 'zagreb'
 const REFERENCE_DATA_TTL_MS = 60_000
 
 type DiscoveryReferenceData = {
@@ -135,32 +135,52 @@ function mapEventSummaries(
   })
 }
 
-function parseIsoDate(value: string) {
-  return new Date(`${value}T00:00:00.000Z`)
+function toRadians(value: number) {
+  return (value * Math.PI) / 180
 }
 
-function addUtcDays(date: Date, days: number) {
-  const next = new Date(date)
-  next.setUTCDate(next.getUTCDate() + days)
+function distanceKm(
+  from: { lat: number; lon: number },
+  to: { lat: number; lon: number }
+) {
+  const earthRadiusKm = 6371
+  const dLat = toRadians(to.lat - from.lat)
+  const dLon = toRadians(to.lon - from.lon)
+  const lat1 = toRadians(from.lat)
+  const lat2 = toRadians(to.lat)
 
-  return next
+  const a =
+    Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+    Math.sin(dLon / 2) * Math.sin(dLon / 2) * Math.cos(lat1) * Math.cos(lat2)
+
+  return earthRadiusKm * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a))
 }
 
-function eventTouchesWeekend(startDate: string, endDate: string) {
-  let cursor = parseIsoDate(startDate)
-  const end = parseIsoDate(endDate)
+function resolveNearbyPlaceSlugs(allPlaces: DiscoveryDatabasePlaceRow[]) {
+  const originSlug = discoveryParams.nearby.originPlaceSlug
+  const originPoint = discoveryParams.placeCoordinates[originSlug]
 
-  while (cursor <= end) {
-    const day = cursor.getUTCDay()
-
-    if (day === 0 || day === 6) {
-      return true
-    }
-
-    cursor = addUtcDays(cursor, 1)
+  if (!originPoint) {
+    return new Set<string>([originSlug])
   }
 
-  return false
+  const nearbySlugs = allPlaces
+    .filter((place) => {
+      const point = discoveryParams.placeCoordinates[place.slug]
+
+      if (!point) {
+        return false
+      }
+
+      return distanceKm(originPoint, point) <= discoveryParams.nearby.radiusKm
+    })
+    .map((place) => place.slug)
+
+  if (!nearbySlugs.includes(originSlug)) {
+    nearbySlugs.push(originSlug)
+  }
+
+  return new Set(nearbySlugs)
 }
 
 async function loadReferenceData(supabase: ReturnType<typeof createSupabaseServerClient>) {
@@ -184,59 +204,27 @@ async function loadReferenceData(supabase: ReturnType<typeof createSupabaseServe
   return referenceDataCache
 }
 
-async function resolveWeekendFallbackEventIds(
-  supabase: ReturnType<typeof createSupabaseServerClient>,
-  filters: DiscoveryFilters,
-  context: Pick<QueryFilterContext, 'placeIds' | 'eventIds'>
-) {
-  const params = new URLSearchParams({
-    select: 'id,start_date,end_date',
-    order: 'start_date.asc,title.asc'
-  })
-
-  if (filters.type) {
-    params.set('type', `eq.${filters.type}`)
-  }
-
-  if (context.placeIds && context.placeIds.length > 0) {
-    params.set('place_id', asInFilter(context.placeIds))
-  }
-
-  if (context.eventIds && context.eventIds.length > 0) {
-    params.set('id', asInFilter(context.eventIds))
-  }
-
-  const rows = await supabase.fetchRows<{ id: string; start_date: string; end_date: string }>(
-    `events?${params.toString()}`
-  )
-
-  return rows
-    .filter((row) => eventTouchesWeekend(row.start_date, row.end_date))
-    .map((row) => row.id)
-}
-
-async function resolvePlaceIds(
-  filters: DiscoveryFilters,
-  allPlaces: DiscoveryDatabasePlaceRow[]
-): Promise<string[] | undefined> {
+function resolvePlaceIds(filters: DiscoveryFilters, allPlaces: DiscoveryDatabasePlaceRow[]): string[] | undefined {
   const requestedPlace = filters.place !== 'all' ? filters.place : null
-  const nearbyPlace = filters.nearby ? NEARBY_PLACE_SLUG : null
+  let allowedSlugs: Set<string> | null = null
 
-  if (!requestedPlace && !nearbyPlace) {
+  if (filters.nearby) {
+    allowedSlugs = resolveNearbyPlaceSlugs(allPlaces)
+  }
+
+  if (requestedPlace) {
+    if (allowedSlugs && !allowedSlugs.has(requestedPlace)) {
+      return []
+    }
+
+    allowedSlugs = new Set([requestedPlace])
+  }
+
+  if (!allowedSlugs) {
     return undefined
   }
 
-  if (requestedPlace && nearbyPlace && requestedPlace !== nearbyPlace) {
-    return []
-  }
-
-  const targetSlug = nearbyPlace ?? requestedPlace
-
-  if (!targetSlug) {
-    return undefined
-  }
-
-  return allPlaces.filter((place) => place.slug === targetSlug).map((place) => place.id)
+  return allPlaces.filter((place) => allowedSlugs?.has(place.slug)).map((place) => place.id)
 }
 
 export async function fetchDiscoveryEvents(
@@ -250,7 +238,7 @@ export async function fetchDiscoveryEvents(
   const { places, leaders, eventTypes } = await loadReferenceData(supabase)
 
   const filterOptions = createFilterOptions(places, leaders, eventTypes)
-  const placeIds = await resolvePlaceIds(filters, places)
+  const placeIds = resolvePlaceIds(filters, places)
 
   if (placeIds && placeIds.length === 0) {
     return {
@@ -293,28 +281,7 @@ export async function fetchDiscoveryEvents(
     { includePagination: true, page }
   )
 
-  let { rows: events, total } = await supabase.fetchRowsWithCount<DiscoveryDatabaseEventRow>(eventsResource)
-
-  if (filters.weekend && total === 0) {
-    const weekendFallbackEventIds = await resolveWeekendFallbackEventIds(supabase, filters, {
-      placeIds,
-      eventIds: filteredEventIds
-    })
-
-    if (weekendFallbackEventIds.length > 0) {
-      const fallbackResource = buildEventsResource(
-        filters,
-        {
-          placeIds,
-          eventIds: uniqueStrings(weekendFallbackEventIds)
-        },
-        { includePagination: true, page }
-      )
-      const fallbackResponse = await supabase.fetchRowsWithCount<DiscoveryDatabaseEventRow>(fallbackResource)
-      events = fallbackResponse.rows
-      total = fallbackResponse.total
-    }
-  }
+  const { rows: events, total } = await supabase.fetchRowsWithCount<DiscoveryDatabaseEventRow>(eventsResource)
 
   const pageCount = Math.max(1, Math.ceil(total / DISCOVERY_PAGE_SIZE))
 

@@ -139,6 +139,7 @@ it('renders grid cards with summary fields and full page indicator', async () =>
   expect(screen.getAllByText('fra Ivan Matic').length).toBeGreaterThan(0)
   expect(screen.getByText('10. travnja')).toBeInTheDocument()
   expect(screen.getAllByText('Zagreb').length).toBeGreaterThan(0)
+  expect(screen.getByText('12 događaja')).toBeInTheDocument()
   expect(screen.getByText('Stranica 1 / 2')).toBeInTheDocument()
 })
 
@@ -166,7 +167,7 @@ it('does not imply extra pages when pagination limits are reached', async () => 
 it('opens detail in place and shows a visual placeholder thumbnail', async () => {
   await renderClient()
 
-  fireEvent.click(screen.getByRole('button', { name: /Detalji:/i }))
+  fireEvent.click(screen.getAllByRole('button', { name: /Detalji:/i })[0])
 
   expect(screen.getByTestId('event-detail-thumbnail')).toBeInTheDocument()
 })
@@ -175,7 +176,7 @@ it('renders type, title, leaders, date, place, venue and description in detail',
   const payload = createMockPayload()
   await renderClient(payload)
 
-  fireEvent.click(screen.getByRole('button', { name: /Detalji:/i }))
+  fireEvent.click(screen.getAllByRole('button', { name: /Detalji:/i })[0])
 
   const detail = screen.getByRole('complementary', { name: 'Detalji događaja' })
   const scoped = within(detail)
@@ -192,7 +193,7 @@ it('renders type, title, leaders, date, place, venue and description in detail',
 it('shows the same placeholder message for both CTA buttons without navigation', async () => {
   await renderClient()
 
-  fireEvent.click(screen.getByRole('button', { name: /Detalji:/i }))
+  fireEvent.click(screen.getAllByRole('button', { name: /Detalji:/i })[0])
 
   fireEvent.click(screen.getByRole('button', { name: 'Polasci i dolasci' }))
   expect(screen.getByText('Uskoro - radimo na projektu. Božiji blagoslov')).toBeVisible()
@@ -231,6 +232,37 @@ it('opens detail for the selected card when multiple cards are shown', async () 
 
   expect(scoped.getByRole('heading', { name: 'Drugi odabrani dogadaj' })).toBeInTheDocument()
   expect(scoped.getByText('Opis drugog dogadaja')).toBeInTheDocument()
+})
+
+it('keeps selected event detail visible when paginating to another page', async () => {
+  const pageTwoPayload: DiscoveryPayload = {
+    ...createMockPayload(),
+    items: [
+      {
+        ...createMockPayload().items[0],
+        id: 'event-third',
+        title: 'Treći događaj na drugoj stranici',
+        description: 'Opis trećeg događaja'
+      }
+    ],
+    page: 2,
+    pageCount: 2,
+    total: 10
+  }
+
+  vi.spyOn(globalThis, 'fetch').mockImplementation(() => createResolvedResponse(pageTwoPayload))
+
+  await renderClient({ ...createMockPayloadMany(), pageCount: 2, total: 10 })
+
+  fireEvent.click(screen.getAllByRole('button', { name: /Detalji:/i })[0])
+  fireEvent.click(screen.getByRole('button', { name: 'Vidi još' }))
+
+  await waitFor(() => {
+    expect(screen.getByText('Stranica 2 / 2')).toBeInTheDocument()
+  })
+
+  const detail = screen.getByRole('complementary', { name: 'Detalji događaja' })
+  expect(within(detail).getByRole('heading', { name: 'Duhovni susret 1' })).toBeInTheDocument()
 })
 
 it('does not trigger duplicate fetches for one filter change in strict mode', async () => {

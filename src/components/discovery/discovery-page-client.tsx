@@ -8,6 +8,7 @@ import EventsGrid from '@/components/discovery/events-grid'
 import Pagination from '@/components/discovery/pagination'
 import EventDetail from '@/components/discovery/event-detail'
 import { discoveryCopy } from '@/lib/discovery/copy'
+import { discoveryParams } from '@/lib/discovery/params'
 
 const CTA_PLACEHOLDER_MESSAGE = discoveryCopy.status.ctaPlaceholder
 
@@ -19,7 +20,7 @@ export default function DiscoveryPageClient({ initialData }: DiscoveryPageClient
   const [isSearchOpen, setIsSearchOpen] = useState(false)
   const [data, setData] = useState(initialData)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
-  const [selectedEventId, setSelectedEventId] = useState<string | null>(null)
+  const [selectedEvent, setSelectedEvent] = useState<DiscoveryPayload['items'][number] | null>(null)
   const [filters, setFilters] = useState<DiscoveryFilters>({
     type: null,
     leaders: [],
@@ -36,15 +37,16 @@ export default function DiscoveryPageClient({ initialData }: DiscoveryPageClient
   }, [filters])
 
   useEffect(() => {
-    if (!selectedEventId) {
+    if (!selectedEvent) {
       return
     }
 
-    const selectedStillVisible = data.items.some((event) => event.id === selectedEventId)
-    if (!selectedStillVisible) {
-      setSelectedEventId(null)
+    const refreshedSelection = data.items.find((event) => event.id === selectedEvent.id)
+
+    if (refreshedSelection) {
+      setSelectedEvent(refreshedSelection)
     }
-  }, [data.items, selectedEventId])
+  }, [data.items, selectedEvent])
 
   const buildQueryParams = (nextFilters: DiscoveryFilters) => {
     const params = new URLSearchParams()
@@ -205,15 +207,18 @@ export default function DiscoveryPageClient({ initialData }: DiscoveryPageClient
   }
 
   const handleDetailsClick = (eventId: string) => {
-    setSelectedEventId(eventId)
-  }
+    const event = data.items.find((item) => item.id === eventId)
 
-  const selectedEvent = data.items.find((event) => event.id === selectedEventId) ?? null
+    if (event) {
+      setSelectedEvent(event)
+    }
+  }
 
   return (
     <main aria-labelledby="page-title" className="app-shell discovery-shell">
       <header className="page-header">
         <h1 id="page-title">{discoveryCopy.pageTitle}</h1>
+        <p className="page-disclaimer">{discoveryParams.disclaimer}</p>
       </header>
 
       <div className="discovery-panel">
@@ -241,7 +246,10 @@ export default function DiscoveryPageClient({ initialData }: DiscoveryPageClient
         {errorMessage ? <p role="status">{errorMessage}</p> : null}
 
         <section className="events-shell" aria-label={discoveryCopy.sections.events}>
-          <h3>{discoveryCopy.sections.events}</h3>
+          <div className="section-head">
+            <h3>{discoveryCopy.sections.events}</h3>
+            <p className="small">{discoveryCopy.sections.totalEventsLabel(data.total)}</p>
+          </div>
           <div className="events-content">
             <div className="events-main">
               <EventsGrid items={data.items} onDetailsClick={handleDetailsClick} />

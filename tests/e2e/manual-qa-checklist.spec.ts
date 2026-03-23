@@ -25,6 +25,8 @@ test('manual QA click-through checklist', async ({ page }) => {
   await searchButton.click()
   const searchPanel = page.locator('#search-panel')
   await expect(searchPanel.getByRole('heading', { level: 3, name: 'Kategorije' })).toBeVisible()
+  await expect(searchPanel.getByRole('button', { name: 'Prethodne kategorije' })).toBeVisible()
+  await expect(searchPanel.getByRole('button', { name: 'Sljedeće kategorije' })).toBeVisible()
 
   const seminarButton = searchPanel.getByRole('button', { name: 'Seminar', exact: true })
   await seminarButton.click()
@@ -46,4 +48,5 @@ test('manual QA click-through checklist', async ({ page }) => {
   await expect(page.getByText('Uskoro - radimo na projektu. Božiji blagoslov')).toBeVisible()
 
   await expect(page.getByText(/Stranica \d+ \/ \d+/)).toBeVisible()
+  await expect(page.getByText(/\d+ događaja/)).toBeVisible()
 })
