@@ -1,0 +1,130 @@
+# Baza i seed - Discovery MVP
+
+## 1) Struktura baze (minimalni model)
+
+Sustav koristi 4 glavne tablice:
+
+1. `places`
+   - `id` (PK, uuid)
+   - `name` (text)
+   - `slug` (text, unique)
+
+2. `leaders`
+   - `id` (PK, uuid)
+   - `name` (text)
+
+3. `events`
+   - `id` (PK, uuid)
+   - `title` (text)
+   - `type` (text)
+   - `place_id` (FK -> `places.id`)
+   - `venue` (text)
+   - `start_date` (date)
+   - `end_date` (date)
+   - `date_label` (text)
+   - `description` (text)
+
+4. `event_leaders`
+   - `event_id` (FK -> `events.id`)
+   - `leader_id` (FK -> `leaders.id`)
+   - jedinstveni par: (`event_id`, `leader_id`)
+
+Napomena o relacijama:
+- `events` je many-to-one prema `places`
+- `events` je many-to-many prema `leaders` preko `event_leaders`
+
+## 2) Seed artifact format (izvor podataka)
+
+Seed koristi datoteku: `generated/discovery-seed.json`
+
+Top-level kljucevi:
+- `places`
+- `leaders`
+- `events`
+- `eventLeaders`
+
+Primjer jednog dogadjaja u seedu:
+
+```json
+{
+  "id": "korizmena-duhovna-obnova-srca",
+  "title": "Korizmena duhovna obnova srca",
+  "type": "Duhovna obnova",
+  "place_id": "zagreb",
+  "venue": "Dubrava",
+  "start_date": "2026-04-12",
+  "end_date": "2026-04-14",
+  "date_label": "12-14. travnja",
+  "description": "..."
+}
+```
+
+Primjer veze event-leader:
+
+```json
+{
+  "event_id": "korizmena-duhovna-obnova-srca",
+  "leader_id": "fra-ivan-matic"
+}
+```
+
+## 3) Redoslijed unosa podataka u bazu (seed redoslijed)
+
+Redoslijed je bitan zbog FK ovisnosti i ide ovako:
+
+1. `places`
+2. `leaders`
+3. `events`
+4. `event_leaders`
+
+To je isti redoslijed koji koristi seed skripta (`scripts/seed-discovery-data.ts`).
+
+## 4) Redoslijed unosa jednog novog dogadjaja
+
+Kad unosis novi dogadjaj, prakticni redoslijed je:
+
+1. Provjeri postoji li lokacija u `places`
+   - ako ne postoji: prvo dodaj novu lokaciju
+
+2. Provjeri postoje li voditelji u `leaders`
+   - ako ne postoje: prvo dodaj voditelje
+
+3. Dodaj red u `events`
+   - obavezno postavi valjan `place_id`
+   - postavi datume i `date_label`
+
+4. Dodaj veze u `event_leaders`
+   - za svakog voditelja 1 red (`event_id`, `leader_id`)
+   - pazi da nema duplikata istog para
+
+## 5) Validacije koje seed ocekuje
+
+Seed parser i validator provjeravaju:
+
+- sva polja su prisutna i tipovi su ispravni
+- datumi su `YYYY-MM-DD`
+- `events.placeId` mora postojati u `places`
+- `eventLeaders.eventId` mora postojati u `events`
+- `eventLeaders.leaderId` mora postojati u `leaders`
+- isti par (`eventId`, `leaderId`) ne smije biti dupliran
+
+## 6) Kako pokrenuti seed
+
+Iz root direktorija:
+
+```bash
+npm run seed
+```
+
+Potrebni env varovi:
+- `SUPABASE_URL` (ili `NEXT_PUBLIC_SUPABASE_URL`)
+- `SUPABASE_SERVICE_ROLE_KEY`
+
+## 7) Upsert konflikt pravila
+
+Kod seeda koristi se upsert:
+
+- `places`, `leaders`, `events`: konflikt po `id`
+- `event_leaders`: konflikt po (`event_id`, `leader_id`)
+
+To omogucuje sigurno ponovno pokretanje seeda bez duplanja redova.

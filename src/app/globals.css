@@ -195,50 +195,6 @@ body {
   border-color: var(--hero);
 }
 
-.location-row {
-  margin-top: 8px;
-}
-
-.location-btn {
-  border: 1px solid #cbd5e1;
-  background: #fff;
-  color: #0f172a;
-  padding: 8px 12px;
-  border-radius: 999px;
-  cursor: pointer;
-  font-weight: 600;
-  font-size: 12px;
-  line-height: 1.2;
-}
-
-.location-menu {
-  display: none;
-  gap: 8px;
-  flex-wrap: wrap;
-  margin-top: 10px;
-}
-
-.location-menu.open {
-  display: flex;
-}
-
-.location-pill {
-  border: 1px solid #cbd5e1;
-  background: #fff;
-  color: #0f172a;
-  padding: 6px 10px;
-  border-radius: 999px;
-  cursor: pointer;
-  font-weight: 600;
-  font-size: 12px;
-  line-height: 1.15;
-}
-
-.location-pill[data-selected='true'] {
-  background: var(--accent);
-  border-color: var(--hero);
-}
-
 [role='status'] {
   margin: 10px 0 0;
   color: #c2410c;
@@ -248,11 +204,25 @@ body {
   margin-top: 18px;
 }
 
+.events-shell.has-detail {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(360px, 0.85fr);
+  grid-template-areas:
+    'head detail'
+    'main detail';
+  gap: 12px 22px;
+  align-items: stretch;
+}
+
 .section-head {
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 12px;
+}
+
+.events-shell.has-detail .section-head {
+  grid-area: head;
 }
 
 .events-shell h3 {
@@ -266,19 +236,21 @@ body {
   color: var(--muted);
 }
 
-.events-content {
-  margin-top: 12px;
-  display: grid;
-  grid-template-columns: minmax(0, 1.35fr) minmax(360px, 0.85fr);
-  gap: 22px;
-  align-items: stretch;
-}
-
 .events-main {
+  margin-top: 12px;
   min-width: 0;
   min-height: 22rem;
   display: flex;
   flex-direction: column;
+}
+
+.events-shell.has-detail .events-main {
+  margin-top: 0;
+  grid-area: main;
+}
+
+.events-detail-slot {
+  grid-area: detail;
 }
 
 .events-grid {
@@ -444,12 +416,16 @@ body {
 }
 
 @media (max-width: 1100px) {
-  .events-content {
+  .events-shell.has-detail {
     grid-template-columns: 1fr;
+    grid-template-areas:
+      'detail'
+      'head'
+      'main';
   }
 
-  .event-detail {
-    margin-top: 10px;
+  .events-detail-slot {
+    margin-bottom: 2px;
   }
 }
 
@@ -471,6 +447,16 @@ body {
 
   .discovery-panel {
     padding: 16px;
+  }
+
+  .events-grid {
+    grid-template-columns: 1fr;
+    grid-template-rows: none;
+  }
+
+  .event-actions {
+    align-items: flex-start;
+    flex-direction: column;
   }
 
   .event-detail-actions {

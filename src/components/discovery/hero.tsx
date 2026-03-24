@@ -41,6 +41,7 @@ export default function Hero({
         <button
           type="button"
           className="chip"
+          data-selected={isSearchOpen ? 'true' : 'false'}
           aria-expanded={isSearchOpen}
           aria-controls="search-panel"
           onClick={onToggleSearch}

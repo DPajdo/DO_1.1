@@ -99,10 +99,18 @@ it('renders product hero copy and keeps search panel closed by default', async (
 it('toggles search panel from the Pretraži trigger', async () => {
   await renderClient()
 
-  fireEvent.click(screen.getByRole('button', { name: 'Pretraži' }))
-  expect(screen.getByText('Kategorije')).toBeInTheDocument()
+  const searchButton = screen.getByRole('button', { name: 'Pretraži' })
 
-  fireEvent.click(screen.getByRole('button', { name: 'Pretraži' }))
+  expect(searchButton).toHaveAttribute('data-selected', 'false')
+
+  fireEvent.click(searchButton)
+  expect(searchButton).toHaveAttribute('data-selected', 'true')
+  expect(screen.getByText('Kategorije')).toBeInTheDocument()
+  expect(screen.getByRole('button', { name: 'Prethodne lokacije' })).toBeInTheDocument()
+  expect(screen.getByRole('button', { name: 'Sljedeće lokacije' })).toBeInTheDocument()
+
+  fireEvent.click(searchButton)
+  expect(searchButton).toHaveAttribute('data-selected', 'false')
   expect(screen.queryByText('Kategorije')).not.toBeInTheDocument()
 })
 
@@ -234,6 +242,45 @@ it('opens detail for the selected card when multiple cards are shown', async () 
   expect(scoped.getByText('Opis drugog dogadaja')).toBeInTheDocument()
 })
 
+it('on mobile scrolls to detail panel each time user opens details', async () => {
+  const originalMatchMedia = window.matchMedia
+  const scrollSpy = vi.fn()
+  const originalScrollIntoView = HTMLElement.prototype.scrollIntoView
+
+  Object.defineProperty(window, 'matchMedia', {
+    writable: true,
+    value: vi.fn().mockImplementation((query: string) => ({
+      matches: query === '(max-width: 1100px)',
+      media: query,
+      onchange: null,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      dispatchEvent: vi.fn(),
+      addListener: vi.fn(),
+      removeListener: vi.fn()
+    }))
+  })
+  HTMLElement.prototype.scrollIntoView = scrollSpy
+
+  await renderClient(createMockPayloadMany())
+
+  fireEvent.click(screen.getAllByRole('button', { name: /Detalji:/i })[0])
+  await waitFor(() => {
+    expect(scrollSpy).toHaveBeenCalledTimes(1)
+  })
+
+  fireEvent.click(screen.getAllByRole('button', { name: /Detalji:/i })[1])
+  await waitFor(() => {
+    expect(scrollSpy).toHaveBeenCalledTimes(2)
+  })
+
+  HTMLElement.prototype.scrollIntoView = originalScrollIntoView
+  Object.defineProperty(window, 'matchMedia', {
+    writable: true,
+    value: originalMatchMedia
+  })
+})
+
 it('keeps selected event detail visible when paginating to another page', async () => {
   const pageTwoPayload: DiscoveryPayload = {
     ...createMockPayload(),
@@ -263,6 +310,36 @@ it('keeps selected event detail visible when paginating to another page', async 
 
   const detail = screen.getByRole('complementary', { name: 'Detalji događaja' })
   expect(within(detail).getByRole('heading', { name: 'Duhovni susret 1' })).toBeInTheDocument()
+})
+
+it('closes opened detail when weekend or nearby quick filters are clicked', async () => {
+  vi.spyOn(globalThis, 'fetch').mockImplementation(() => new Promise(() => {}) as Promise<Response>)
+
+  await renderClient(createMockPayloadMany())
+
+  fireEvent.click(screen.getAllByRole('button', { name: /Detalji:/i })[0])
+  expect(screen.getByRole('complementary', { name: 'Detalji događaja' })).toBeInTheDocument()
+
+  fireEvent.click(screen.getByRole('button', { name: 'Ovaj vikend' }))
+  expect(screen.queryByRole('complementary', { name: 'Detalji događaja' })).not.toBeInTheDocument()
+
+  fireEvent.click(screen.getAllByRole('button', { name: /Detalji:/i })[1])
+  expect(screen.getByRole('complementary', { name: 'Detalji događaja' })).toBeInTheDocument()
+
+  fireEvent.click(screen.getByRole('button', { name: 'U blizini' }))
+  expect(screen.queryByRole('complementary', { name: 'Detalji događaja' })).not.toBeInTheDocument()
+})
+
+it('closes opened detail when search chip is toggled', async () => {
+  await renderClient(createMockPayloadMany())
+
+  fireEvent.click(screen.getAllByRole('button', { name: /Detalji:/i })[0])
+  expect(screen.getByRole('complementary', { name: 'Detalji događaja' })).toBeInTheDocument()
+
+  fireEvent.click(screen.getByRole('button', { name: 'Pretraži' }))
+
+  expect(screen.getByText('Kategorije')).toBeInTheDocument()
+  expect(screen.queryByRole('complementary', { name: 'Detalji događaja' })).not.toBeInTheDocument()
 })
 
 it('does not trigger duplicate fetches for one filter change in strict mode', async () => {

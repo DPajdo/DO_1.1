@@ -11,6 +11,7 @@ import { discoveryCopy } from '@/lib/discovery/copy'
 import { discoveryParams } from '@/lib/discovery/params'
 
 const CTA_PLACEHOLDER_MESSAGE = discoveryCopy.status.ctaPlaceholder
+const MOBILE_DETAIL_BREAKPOINT_QUERY = '(max-width: 1100px)'
 
 type DiscoveryPageClientProps = {
   initialData: DiscoveryPayload
@@ -31,6 +32,8 @@ export default function DiscoveryPageClient({ initialData }: DiscoveryPageClient
   })
   const latestRequestId = useRef(0)
   const filtersRef = useRef(filters)
+  const detailSlotRef = useRef<HTMLDivElement | null>(null)
+  const shouldScrollDetailIntoViewRef = useRef(false)
 
   useEffect(() => {
     filtersRef.current = filters
@@ -47,6 +50,24 @@ export default function DiscoveryPageClient({ initialData }: DiscoveryPageClient
       setSelectedEvent(refreshedSelection)
     }
   }, [data.items, selectedEvent])
+
+  useEffect(() => {
+    if (!selectedEvent || !shouldScrollDetailIntoViewRef.current) {
+      return
+    }
+
+    shouldScrollDetailIntoViewRef.current = false
+
+    if (typeof window.matchMedia !== 'function') {
+      return
+    }
+
+    if (!window.matchMedia(MOBILE_DETAIL_BREAKPOINT_QUERY).matches) {
+      return
+    }
+
+    detailSlotRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }, [selectedEvent])
 
   const buildQueryParams = (nextFilters: DiscoveryFilters) => {
     const params = new URLSearchParams()
@@ -180,6 +201,9 @@ export default function DiscoveryPageClient({ initialData }: DiscoveryPageClient
   }
 
   const handleToggleWeekend = () => {
+    shouldScrollDetailIntoViewRef.current = false
+    setSelectedEvent(null)
+
     updateFilters((current) => ({
       ...current,
       weekend: !current.weekend,
@@ -188,11 +212,20 @@ export default function DiscoveryPageClient({ initialData }: DiscoveryPageClient
   }
 
   const handleToggleNearby = () => {
+    shouldScrollDetailIntoViewRef.current = false
+    setSelectedEvent(null)
+
     updateFilters((current) => ({
       ...current,
       nearby: !current.nearby,
       page: 1
     }))
+  }
+
+  const handleToggleSearch = () => {
+    shouldScrollDetailIntoViewRef.current = false
+    setSelectedEvent(null)
+    setIsSearchOpen((open) => !open)
   }
 
   const handlePageChange = (nextPage: number) => {
@@ -210,6 +243,7 @@ export default function DiscoveryPageClient({ initialData }: DiscoveryPageClient
     const event = data.items.find((item) => item.id === eventId)
 
     if (event) {
+      shouldScrollDetailIntoViewRef.current = true
       setSelectedEvent(event)
     }
   }
@@ -228,7 +262,7 @@ export default function DiscoveryPageClient({ initialData }: DiscoveryPageClient
           nearbyActive={filters.nearby}
           onToggleWeekend={handleToggleWeekend}
           onToggleNearby={handleToggleNearby}
-          onToggleSearch={() => setIsSearchOpen((open) => !open)}
+          onToggleSearch={handleToggleSearch}
         />
 
         {isSearchOpen ? (
@@ -245,25 +279,28 @@ export default function DiscoveryPageClient({ initialData }: DiscoveryPageClient
 
         {errorMessage ? <p role="status">{errorMessage}</p> : null}
 
-        <section className="events-shell" aria-label={discoveryCopy.sections.events}>
+        <section
+          className={`events-shell${selectedEvent ? ' has-detail' : ''}`}
+          aria-label={discoveryCopy.sections.events}
+        >
+          {selectedEvent ? (
+            <div className="events-detail-slot" ref={detailSlotRef}>
+              <EventDetail event={selectedEvent} placeholderMessage={CTA_PLACEHOLDER_MESSAGE} />
+            </div>
+          ) : null}
+
           <div className="section-head">
             <h3>{discoveryCopy.sections.events}</h3>
             <p className="small">{discoveryCopy.sections.totalEventsLabel(data.total)}</p>
           </div>
-          <div className="events-content">
-            <div className="events-main">
-              <EventsGrid items={data.items} onDetailsClick={handleDetailsClick} />
-              <Pagination
-                page={filters.page}
-                pageCount={data.pageCount}
-                onPrevious={() => handlePageChange(filters.page - 1)}
-                onNext={() => handlePageChange(filters.page + 1)}
-              />
-            </div>
-
-            {selectedEvent ? (
-              <EventDetail event={selectedEvent} placeholderMessage={CTA_PLACEHOLDER_MESSAGE} />
-            ) : null}
+          <div className="events-main">
+            <EventsGrid items={data.items} onDetailsClick={handleDetailsClick} />
+            <Pagination
+              page={filters.page}
+              pageCount={data.pageCount}
+              onPrevious={() => handlePageChange(filters.page - 1)}
+              onNext={() => handlePageChange(filters.page + 1)}
+            />
           </div>
         </section>
       </div>
