@@ -1,7 +1,4 @@
-type SupabaseServerConfig = {
-  url: string
-  apiKey: string
-}
+import { resolveSupabaseReadConfig, type SupabaseReadConfig } from '@/lib/supabase/config'
 
 export type SupabaseServerClient = {
   fetchRows: <T>(resource: string) => Promise<T[]>
@@ -36,6 +33,7 @@ async function fetchSupabaseRows<T>(
   options: { includeExactCount?: boolean } = {}
 ): Promise<{ rows: T[]; total: number }> {
   const response = await fetch(`${url}/rest/v1/${resource}`, {
+    cache: 'no-store',
     headers: {
       apikey: apiKey,
       Authorization: `Bearer ${apiKey}`,
@@ -54,22 +52,8 @@ async function fetchSupabaseRows<T>(
   return { rows, total }
 }
 
-function getSupabaseServerConfig(): SupabaseServerConfig {
-  const url = process.env.SUPABASE_URL ?? process.env.NEXT_PUBLIC_SUPABASE_URL
-  const apiKey = process.env.SUPABASE_SERVICE_ROLE_KEY ?? process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
-
-  if (!url) {
-    throw new Error('Missing SUPABASE_URL or NEXT_PUBLIC_SUPABASE_URL')
-  }
-
-  if (!apiKey) {
-    throw new Error('Missing SUPABASE_SERVICE_ROLE_KEY or NEXT_PUBLIC_SUPABASE_ANON_KEY')
-  }
-
-  return {
-    url: url.replace(/\/$/, ''),
-    apiKey
-  }
+function getSupabaseServerConfig(): SupabaseReadConfig {
+  return resolveSupabaseReadConfig()
 }
 
 export function createSupabaseServerClient(): SupabaseServerClient {
