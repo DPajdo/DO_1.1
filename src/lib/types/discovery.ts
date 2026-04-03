@@ -37,6 +37,9 @@ export type DiscoveryEventSummary = {
   description: string
   startDate: string
   endDate: string
+  startTime: string | null
+  endTime: string | null
+  imageUrl: string | null
 }
 
 export type DiscoveryPayload = {
@@ -66,8 +69,11 @@ export type DiscoveryDatabaseEventRow = {
   venue: string
   start_date: string
   end_date: string
+  start_time?: string | null
+  end_time?: string | null
   date_label: string
   description: string
+  image_url?: string | null
 }
 
 export type DiscoveryDatabaseEventLeaderRow = {
