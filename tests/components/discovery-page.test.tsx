@@ -16,7 +16,10 @@ function createMockPayload(): DiscoveryPayload {
         venue: 'Dubrava',
         description: 'Opis dogadaja',
         startDate: '2026-04-12',
-        endDate: '2026-04-14'
+        endDate: '2026-04-14',
+        startTime: '16:00',
+        endTime: null,
+        imageUrl: null
       }
     ],
     page: 1,
@@ -42,7 +45,10 @@ function createMockPayloadMany(): DiscoveryPayload {
     venue: index % 2 === 0 ? 'Dubrava' : 'Crkva Sv. Jakova',
     description: `Opis dogadaja ${index + 1}`,
     startDate: `2026-04-${String(10 + index).padStart(2, '0')}`,
-    endDate: `2026-04-${String(10 + index).padStart(2, '0')}`
+    endDate: `2026-04-${String(10 + index).padStart(2, '0')}`,
+    startTime: '17:00',
+    endTime: null,
+    imageUrl: null
   }))
 
   return {
@@ -196,6 +202,91 @@ it('renders type, title, leaders, date, place, venue and description in detail',
   expect(scoped.getByText(payload.items[0].placeName)).toBeInTheDocument()
   expect(scoped.getByText(payload.items[0].venue)).toBeInTheDocument()
   expect(scoped.getByText(payload.items[0].description)).toBeInTheDocument()
+  const pocetakRow = scoped.getByText((_, node) => node?.textContent?.trim() === 'Početak: 16:00')
+  expect(pocetakRow).toBeInTheDocument()
+  expect(scoped.queryByText(/Početak:.*2026/i)).not.toBeInTheDocument()
+  expect(scoped.getByText(/Kraj:/i)).toBeInTheDocument()
+})
+
+it('renders event image in detail when imageUrl exists', async () => {
+  const payload = {
+    ...createMockPayload(),
+    items: [
+      {
+        ...createMockPayload().items[0],
+        imageUrl: 'https://example.com/event-image.jpg'
+      }
+    ]
+  } as unknown as DiscoveryPayload
+
+  await renderClient(payload)
+
+  fireEvent.click(screen.getAllByRole('button', { name: /Detalji:/i })[0])
+
+  const detail = screen.getByRole('complementary', { name: 'Detalji događaja' })
+  expect(within(detail).getByRole('button', { name: /otvori sliku/i })).toBeInTheDocument()
+  expect(within(detail).getByRole('img', { name: /Korizmena duhovna obnova srca/i })).toBeInTheDocument()
+  expect(within(detail).queryByTestId('event-detail-thumbnail')).not.toBeInTheDocument()
+})
+
+it('opens detail image modal on click and closes it via close action and Escape', async () => {
+  const payload = {
+    ...createMockPayload(),
+    items: [
+      {
+        ...createMockPayload().items[0],
+        imageUrl: 'https://example.com/event-image.jpg'
+      }
+    ]
+  } as DiscoveryPayload
+
+  await renderClient(payload)
+
+  fireEvent.click(screen.getAllByRole('button', { name: /Detalji:/i })[0])
+
+  const detail = screen.getByRole('complementary', { name: 'Detalji događaja' })
+  fireEvent.click(within(detail).getByRole('button', { name: /otvori sliku/i }))
+
+  const dialog = screen.getByRole('dialog', { name: /pregled slike događaja/i })
+  expect(within(dialog).getByRole('img', { name: /Korizmena duhovna obnova srca/i })).toBeInTheDocument()
+
+  fireEvent.click(within(dialog).getByRole('button', { name: /^zatvori pregled slike$/i }))
+  expect(screen.queryByRole('dialog', { name: /pregled slike događaja/i })).not.toBeInTheDocument()
+
+  fireEvent.click(within(detail).getByRole('button', { name: /otvori sliku/i }))
+  expect(screen.getByRole('dialog', { name: /pregled slike događaja/i })).toBeInTheDocument()
+
+  fireEvent.keyDown(window, { key: 'Escape' })
+
+  await waitFor(() => {
+    expect(screen.queryByRole('dialog', { name: /pregled slike događaja/i })).not.toBeInTheDocument()
+  })
+})
+
+it('shows Početak and empty Kraj when event has no end time', async () => {
+  const payload: DiscoveryPayload = {
+    ...createMockPayload(),
+    items: [
+      {
+        ...createMockPayload().items[0],
+        startDate: '2026-04-06',
+        endDate: '2026-04-06',
+        startTime: '16:00',
+        endTime: null
+      }
+    ]
+  }
+
+  await renderClient(payload)
+
+  fireEvent.click(screen.getAllByRole('button', { name: /Detalji:/i })[0])
+
+  const detail = screen.getByRole('complementary', { name: 'Detalji događaja' })
+  const pocetakRow = within(detail).getByText((_, node) => node?.textContent?.trim() === 'Početak: 16:00')
+  expect(pocetakRow).toBeInTheDocument()
+  expect(within(detail).getByText(/Kraj:/i)).toBeInTheDocument()
+  const krajRow = within(detail).getByText(/Kraj:/i).closest('p')
+  expect(krajRow?.textContent?.trim()).toBe('Kraj:')
 })
 
 it('shows the same placeholder message for both CTA buttons without navigation', async () => {
@@ -339,6 +430,42 @@ it('closes opened detail when search chip is toggled', async () => {
   fireEvent.click(screen.getByRole('button', { name: 'Pretraži' }))
 
   expect(screen.getByText('Kategorije')).toBeInTheDocument()
+  expect(screen.queryByRole('complementary', { name: 'Detalji događaja' })).not.toBeInTheDocument()
+})
+
+it('closes opened detail when category, leader, or place filters are clicked', async () => {
+  vi.spyOn(globalThis, 'fetch').mockImplementation(() => new Promise(() => {}) as Promise<Response>)
+
+  await renderClient({
+    ...createMockPayloadMany(),
+    filterOptions: {
+      types: ['Seminar', 'Duhovna obnova'],
+      leaders: [
+        { id: 'leader-1', name: 'fra Ivan Matic' },
+        { id: 'leader-2', name: 'p. Ike Manduric' }
+      ],
+      places: [
+        { slug: 'zagreb', name: 'Zagreb' },
+        { slug: 'split', name: 'Split' }
+      ]
+    }
+  })
+
+  fireEvent.click(screen.getByRole('button', { name: 'Pretraži' }))
+
+  fireEvent.click(screen.getAllByRole('button', { name: /Detalji:/i })[0])
+  expect(screen.getByRole('complementary', { name: 'Detalji događaja' })).toBeInTheDocument()
+  fireEvent.click(screen.getByRole('button', { name: 'Seminar' }))
+  expect(screen.queryByRole('complementary', { name: 'Detalji događaja' })).not.toBeInTheDocument()
+
+  fireEvent.click(screen.getAllByRole('button', { name: /Detalji:/i })[1])
+  expect(screen.getByRole('complementary', { name: 'Detalji događaja' })).toBeInTheDocument()
+  fireEvent.click(screen.getByRole('button', { name: 'fra Ivan Matic' }))
+  expect(screen.queryByRole('complementary', { name: 'Detalji događaja' })).not.toBeInTheDocument()
+
+  fireEvent.click(screen.getAllByRole('button', { name: /Detalji:/i })[2])
+  expect(screen.getByRole('complementary', { name: 'Detalji događaja' })).toBeInTheDocument()
+  fireEvent.click(screen.getByRole('button', { name: 'Split' }))
   expect(screen.queryByRole('complementary', { name: 'Detalji događaja' })).not.toBeInTheDocument()
 })
 

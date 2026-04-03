@@ -1,5 +1,6 @@
 import { getWeekendRange } from '@/lib/discovery/weekend'
 import { discoveryParams } from '@/lib/discovery/params'
+import { orderLeadersForFilter } from '@/lib/discovery/leader-order'
 import { createSupabaseServerClient } from '@/lib/supabase/server'
 import {
   DISCOVERY_PAGE_SIZE,
@@ -46,13 +47,25 @@ function asInFilter(values: string[]) {
   return `in.(${values.join(',')})`
 }
 
+function isMissingOptionalEventColumnError(error: unknown) {
+  if (!(error instanceof Error)) {
+    return false
+  }
+
+  return /start_time|end_time|image_url/i.test(error.message)
+}
+
 function buildEventsResource(
   filters: DiscoveryFilters,
   context: QueryFilterContext,
-  options: { includePagination: boolean; page: number }
+  options: { includePagination: boolean; page: number; includeOptionalColumns?: boolean }
 ) {
+  const selectColumns = options.includeOptionalColumns
+    ? 'id,title,type,place_id,venue,start_date,end_date,start_time,end_time,date_label,description,image_url'
+    : 'id,title,type,place_id,venue,start_date,end_date,date_label,description'
+
   const params = new URLSearchParams({
-    select: 'id,title,type,place_id,venue,start_date,end_date,date_label,description',
+    select: selectColumns,
     order: 'start_date.asc,title.asc'
   })
 
@@ -89,7 +102,7 @@ function createFilterOptions(
 ): DiscoveryFilterOptions {
   return {
     types: uniqueStrings(eventTypes.map((event) => event.type)).sort((a, b) => a.localeCompare(b, 'hr')),
-    leaders: [...leaders].sort(sortByName).map((leader) => ({ id: leader.id, name: leader.name })),
+    leaders: orderLeadersForFilter(leaders).map((leader) => ({ id: leader.id, name: leader.name })),
     places: [...places].sort(sortByName).map((place) => ({ slug: place.slug, name: place.name }))
   }
 }
@@ -130,7 +143,10 @@ function mapEventSummaries(
       venue: event.venue,
       description: event.description,
       startDate: event.start_date,
-      endDate: event.end_date
+      endDate: event.end_date,
+      startTime: event.start_time ?? null,
+      endTime: event.end_time ?? null,
+      imageUrl: event.image_url ?? null
     }
   })
 }
@@ -278,10 +294,34 @@ export async function fetchDiscoveryEvents(
       eventIds: filteredEventIds,
       weekendRange
     },
-    { includePagination: true, page }
+    { includePagination: true, page, includeOptionalColumns: true }
   )
 
-  const { rows: events, total } = await supabase.fetchRowsWithCount<DiscoveryDatabaseEventRow>(eventsResource)
+  let events: DiscoveryDatabaseEventRow[]
+  let total: number
+
+  try {
+    const result = await supabase.fetchRowsWithCount<DiscoveryDatabaseEventRow>(eventsResource)
+    events = result.rows
+    total = result.total
+  } catch (error) {
+    if (!isMissingOptionalEventColumnError(error)) {
+      throw error
+    }
+
+    const fallbackResource = buildEventsResource(
+      filters,
+      {
+        placeIds,
+        eventIds: filteredEventIds,
+        weekendRange
+      },
+      { includePagination: true, page, includeOptionalColumns: false }
+    )
+    const fallbackResult = await supabase.fetchRowsWithCount<DiscoveryDatabaseEventRow>(fallbackResource)
+    events = fallbackResult.rows
+    total = fallbackResult.total
+  }
 
   const pageCount = Math.max(1, Math.ceil(total / DISCOVERY_PAGE_SIZE))
 

@@ -169,7 +169,14 @@ export default function DiscoveryPageClient({ initialData }: DiscoveryPageClient
     void fetchData(current, next)
   }
 
+  const closeDetailForExplorationMode = () => {
+    shouldScrollDetailIntoViewRef.current = false
+    setSelectedEvent(null)
+  }
+
   const handleTypeClick = (type: string) => {
+    closeDetailForExplorationMode()
+
     updateFilters((current) => ({
       ...current,
       type: current.type === type ? null : type,
@@ -178,6 +185,8 @@ export default function DiscoveryPageClient({ initialData }: DiscoveryPageClient
   }
 
   const handleLeaderClick = (leaderId: string) => {
+    closeDetailForExplorationMode()
+
     updateFilters((current) => {
       const leaderExists = current.leaders.includes(leaderId)
       const leaders = leaderExists
@@ -193,6 +202,8 @@ export default function DiscoveryPageClient({ initialData }: DiscoveryPageClient
   }
 
   const handlePlaceClick = (placeSlug: string) => {
+    closeDetailForExplorationMode()
+
     updateFilters((current) => ({
       ...current,
       place: placeSlug,
@@ -201,8 +212,7 @@ export default function DiscoveryPageClient({ initialData }: DiscoveryPageClient
   }
 
   const handleToggleWeekend = () => {
-    shouldScrollDetailIntoViewRef.current = false
-    setSelectedEvent(null)
+    closeDetailForExplorationMode()
 
     updateFilters((current) => ({
       ...current,
@@ -212,8 +222,7 @@ export default function DiscoveryPageClient({ initialData }: DiscoveryPageClient
   }
 
   const handleToggleNearby = () => {
-    shouldScrollDetailIntoViewRef.current = false
-    setSelectedEvent(null)
+    closeDetailForExplorationMode()
 
     updateFilters((current) => ({
       ...current,
@@ -223,8 +232,7 @@ export default function DiscoveryPageClient({ initialData }: DiscoveryPageClient
   }
 
   const handleToggleSearch = () => {
-    shouldScrollDetailIntoViewRef.current = false
-    setSelectedEvent(null)
+    closeDetailForExplorationMode()
     setIsSearchOpen((open) => !open)
   }
 

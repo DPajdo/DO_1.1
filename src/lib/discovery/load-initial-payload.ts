@@ -10,6 +10,7 @@ import {
   type DiscoveryRepository,
   type DiscoveryDatabaseSnapshot
 } from '@/lib/types/discovery'
+import { orderLeadersForFilter } from '@/lib/discovery/leader-order'
 
 type LoadInitialDiscoveryPayloadOptions = {
   repository?: DiscoveryRepository
@@ -18,6 +19,14 @@ type LoadInitialDiscoveryPayloadOptions = {
 type SupabaseReadConfig = {
   url: string
   apiKey: string
+}
+
+function isMissingOptionalEventColumnError(error: unknown) {
+  if (!(error instanceof Error)) {
+    return false
+  }
+
+  return /start_time|end_time|image_url/i.test(error.message)
 }
 
 function sortByDateThenTitle(a: { start_date: string; title: string }, b: { start_date: string; title: string }) {
@@ -52,6 +61,7 @@ function getSupabaseReadConfig(): SupabaseReadConfig {
 
 async function fetchRows<T>(config: SupabaseReadConfig, resource: string): Promise<T[]> {
   const response = await fetch(`${config.url}/rest/v1/${resource}`, {
+    cache: 'no-store',
     headers: {
       apikey: config.apiKey,
       Authorization: `Bearer ${config.apiKey}`
@@ -65,15 +75,30 @@ async function fetchRows<T>(config: SupabaseReadConfig, resource: string): Promi
   return (await response.json()) as T[]
 }
 
+async function fetchEventRows(config: SupabaseReadConfig): Promise<DiscoveryDatabaseEventRow[]> {
+  try {
+    return await fetchRows<DiscoveryDatabaseEventRow>(
+      config,
+      'events?select=id,title,type,place_id,venue,start_date,end_date,start_time,end_time,date_label,description,image_url'
+    )
+  } catch (error) {
+    if (!isMissingOptionalEventColumnError(error)) {
+      throw error
+    }
+
+    return fetchRows<DiscoveryDatabaseEventRow>(
+      config,
+      'events?select=id,title,type,place_id,venue,start_date,end_date,date_label,description'
+    )
+  }
+}
+
 export async function loadDiscoveryDatabaseSnapshot(): Promise<DiscoveryDatabaseSnapshot> {
   const config = getSupabaseReadConfig()
   const [places, leaders, events, eventLeaders] = await Promise.all([
     fetchRows<DiscoveryDatabasePlaceRow>(config, 'places?select=id,name,slug'),
     fetchRows<DiscoveryDatabaseLeaderRow>(config, 'leaders?select=id,name'),
-    fetchRows<DiscoveryDatabaseEventRow>(
-      config,
-      'events?select=id,title,type,place_id,venue,start_date,end_date,date_label,description'
-    ),
+    fetchEventRows(config),
     fetchRows<DiscoveryDatabaseEventLeaderRow>(config, 'event_leaders?select=event_id,leader_id')
   ])
 
@@ -87,9 +112,10 @@ export async function loadDiscoveryDatabaseSnapshot(): Promise<DiscoveryDatabase
 
 function buildFilterOptions(snapshot: DiscoveryDatabaseSnapshot): DiscoveryFilterOptions {
   const types = [...new Set(snapshot.events.map((event) => event.type))].sort((a, b) => a.localeCompare(b, 'hr'))
-  const leaders = [...snapshot.leaders]
-    .sort(sortByName)
-    .map((leader) => ({ id: leader.id, name: leader.name }))
+  const leaders = orderLeadersForFilter(snapshot.leaders).map((leader) => ({
+    id: leader.id,
+    name: leader.name
+  }))
   const places = [...snapshot.places].sort(sortByName).map((place) => ({ slug: place.slug, name: place.name }))
 
   return { types, leaders, places }
@@ -136,7 +162,10 @@ function buildEventSummaries(snapshot: DiscoveryDatabaseSnapshot): DiscoveryEven
         venue: event.venue,
         description: event.description,
         startDate: event.start_date,
-        endDate: event.end_date
+        endDate: event.end_date,
+        startTime: event.start_time ?? null,
+        endTime: event.end_time ?? null,
+        imageUrl: event.image_url ?? null
       }
     })
 }
